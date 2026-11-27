@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useCvBuilderStore } from "@/lib/cv-builder/store";
+import { useAutosave } from "@/lib/cv-builder/use-autosave";
 import type { CvDraft } from "@/lib/cv-builder/types";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +18,8 @@ interface BuilderShellProps {
 export function BuilderShell({ draft }: BuilderShellProps) {
   const initialize  = useCvBuilderStore((s) => s.initialize);
   const panelLayout = useCvBuilderStore((s) => s.panelLayout);
+
+  useAutosave();
 
   useEffect(() => {
     initialize(draft);

@@ -6,7 +6,7 @@ const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 if (!url || !key) {
   throw new Error(
     '[Pathwise] Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY. ' +
-    'Add them to your .env.local and Vercel project settings.'
+    'Add them to your .env and Vercel project settings.'
   )
 }
 

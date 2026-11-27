@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 /** GET /api/cv-builder/drafts — list all active drafts for the current user */
 export async function GET() {
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return NextResponse.json({ detail: "Unauthorized" }, { status: 401 });
 
@@ -26,7 +26,7 @@ export async function GET() {
 /** POST /api/cv-builder/drafts — create a new draft */
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return NextResponse.json({ detail: "Unauthorized" }, { status: 401 });
 

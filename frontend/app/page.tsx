@@ -3,6 +3,9 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
+import { useLandingText } from '@/lib/i18n/landing';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Mode = 'seeker' | 'recruiter';
@@ -27,6 +30,22 @@ const RECRUITER_PHRASES = [
   'without the guesswork.',
   'on merit, not luck.',
   'in seconds, not hours.',
+];
+
+const SEEKER_PHRASES_FR = [
+  'vraiment lu ?',
+  'efficace ?',
+  'prêt pour les ATS ?',
+  'convaincant ?',
+  'à la hauteur ?',
+];
+
+const RECRUITER_PHRASES_FR = [
+  'avant tout le monde.',
+  'plus vite que jamais.',
+  'sans tâtonner.',
+  'au mérite.',
+  'en quelques secondes.',
 ];
 
 // ─── Looping typewriter hook ──────────────────────────────────────────────────
@@ -101,6 +120,7 @@ const IconX = ({ color = '#ef4444' }: { color?: string }) => (
 // ─── Card visual modules ──────────────────────────────────────────────────────
 
 function SeekerScoreVisual({ accent }: { accent: string }) {
+  const tr = useLandingText();
   const r = 38, circ = 2 * Math.PI * r, score = 73, dash = (score / 100) * circ;
   return (
     <div className="flex items-center justify-center h-full gap-6">
@@ -118,7 +138,7 @@ function SeekerScoreVisual({ accent }: { accent: string }) {
       <div className="flex flex-col gap-2">
         {[['Keywords', 91],['Format', 88],['Length', 74],['Sections', 56]].map(([label, val]) => (
           <div key={label as string} className="flex items-center gap-2">
-            <span style={{ fontSize: 11, color: '#9CA3AF', width: 56 }}>{label}</span>
+            <span style={{ fontSize: 11, color: '#9CA3AF', width: 56 }}>{tr(label as string)}</span>
             <div style={{ width: 64, height: 4, borderRadius: 9999, background: 'rgba(17,24,39,0.08)' }}>
               <div style={{ width: `${val}%`, height: '100%', borderRadius: 9999, background: accent }}/>
             </div>
@@ -131,6 +151,7 @@ function SeekerScoreVisual({ accent }: { accent: string }) {
 }
 
 function SeekerGapVisual({ accent }: { accent: string }) {
+  const tr = useLandingText();
   const present = ['Communication','Leadership','Agile','SQL','Python'];
   const missing  = ['Kubernetes','Terraform','CI/CD','GraphQL'];
   return (
@@ -139,7 +160,7 @@ function SeekerGapVisual({ accent }: { accent: string }) {
         {present.map(k => (
           <span key={k} className="flex items-center gap-1 px-2 py-0.5 rounded-full"
             style={{ background: 'rgba(34,197,94,0.10)', border: '1px solid rgba(34,197,94,0.25)', color: '#15803d', fontSize: 11 }}>
-            <IconCheck/> {k}
+            <IconCheck/> {tr(k)}
           </span>
         ))}
       </div>
@@ -147,16 +168,17 @@ function SeekerGapVisual({ accent }: { accent: string }) {
         {missing.map(k => (
           <span key={k} className="flex items-center gap-1 px-2 py-0.5 rounded-full"
             style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.22)', color: '#dc2626', fontSize: 11 }}>
-            <IconX/> {k}
+            <IconX/> {tr(k)}
           </span>
         ))}
       </div>
-      <p style={{ fontSize: 11, color: '#9CA3AF', marginTop: 4 }}>4 high-impact keywords missing from your resume</p>
+      <p style={{ fontSize: 11, color: '#9CA3AF', marginTop: 4 }}>{tr('4 high-impact keywords missing from your resume')}</p>
     </div>
   );
 }
 
 function SeekerMatchVisual({ accent }: { accent: string }) {
+  const tr = useLandingText();
   const r = 42, circ = 2 * Math.PI * r, score = 84, dash = (score / 100) * circ;
   return (
     <div className="flex items-center justify-center h-full gap-5">
@@ -168,34 +190,36 @@ function SeekerMatchVisual({ accent }: { accent: string }) {
         </svg>
         <span className="absolute inset-0 flex flex-col items-center justify-center">
           <span style={{ fontSize: 24, fontWeight: 600, color: '#111827', lineHeight: 1 }}>{score}%</span>
-          <span style={{ fontSize: 10, color: '#9CA3AF', marginTop: 2 }}>Match</span>
+          <span style={{ fontSize: 10, color: '#9CA3AF', marginTop: 2 }}>{tr('Match')}</span>
         </span>
       </div>
       <div className="flex flex-col gap-1.5">
-        <div style={{ padding: '6px 12px', borderRadius: 8, background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.20)', fontSize: 11, color: '#15803d' }}>↑ +11 pts potential</div>
-        <p style={{ fontSize: 11, color: '#9CA3AF', lineHeight: 1.5 }}>Add 3 missing keywords<br/>to reach 95% match</p>
+        <div style={{ padding: '6px 12px', borderRadius: 8, background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.20)', fontSize: 11, color: '#15803d' }}>{tr('↑ +11 pts potential')}</div>
+        <p style={{ fontSize: 11, color: '#9CA3AF', lineHeight: 1.5 }}>{tr('Add 3 missing keywords')}<br/>{tr('to reach 95% match')}</p>
       </div>
     </div>
   );
 }
 
 function SeekerFixVisual({ accent }: { accent: string }) {
+  const tr = useLandingText();
   return (
     <div className="h-full flex flex-col justify-center gap-2 font-mono text-xs px-1" style={{ fontFamily: "'JetBrains Mono', monospace" }}>
       <div style={{ padding: '10px 14px', borderRadius: 8, background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.15)', lineHeight: 1.7 }}>
         <span style={{ color: '#9CA3AF', userSelect: 'none' }}>- </span>
-        <span style={{ color: '#dc2626', textDecoration: 'line-through' }}>Responsible for managing projects and working with teams to deliver results on time</span>
+        <span style={{ color: '#dc2626', textDecoration: 'line-through' }}>{tr('Responsible for managing projects and working with teams to deliver results on time')}</span>
       </div>
       <div style={{ padding: '10px 14px', borderRadius: 8, background: 'rgba(34,197,94,0.06)', border: '1px solid rgba(34,197,94,0.18)', lineHeight: 1.7 }}>
         <span style={{ color: '#9CA3AF', userSelect: 'none' }}>+ </span>
-        <span style={{ color: '#15803d' }}>Led cross-functional team of 8 to deliver 4 product sprints, reducing time-to-market by 30%</span>
+        <span style={{ color: '#15803d' }}>{tr('Led cross-functional team of 8 to deliver 4 product sprints, reducing time-to-market by 30%')}</span>
       </div>
-      <p style={{ fontSize: 10, color: '#9CA3AF', marginTop: 2 }}>AI rewrites weak bullets into quantified impact</p>
+      <p style={{ fontSize: 10, color: '#9CA3AF', marginTop: 2 }}>{tr('AI rewrites weak bullets into quantified impact')}</p>
     </div>
   );
 }
 
 function HRRankVisual({ accent }: { accent: string }) {
+  const tr = useLandingText();
   const candidates = [
     { name: 'Amira S.',  score: 94, tag: 'Top Match' },
     { name: 'James K.',  score: 87, tag: '' },
@@ -212,7 +236,7 @@ function HRRankVisual({ accent }: { accent: string }) {
             <span style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: i === 0 ? '#fff' : '#374151', fontWeight: 500 }}>{c.name}</span>
           </div>
           <span style={{ fontSize: 11, color: '#6B7280', width: 28, textAlign: 'right' }}>{c.score}</span>
-          {c.tag && <span style={{ fontSize: 10, padding: '2px 6px', borderRadius: 9999, background: `${accent}18`, color: accent, border: `1px solid ${accent}33` }}>{c.tag}</span>}
+          {c.tag && <span style={{ fontSize: 10, padding: '2px 6px', borderRadius: 9999, background: `${accent}18`, color: accent, border: `1px solid ${accent}33` }}>{tr(c.tag)}</span>}
         </div>
       ))}
     </div>
@@ -220,16 +244,17 @@ function HRRankVisual({ accent }: { accent: string }) {
 }
 
 function HRCriteriaVisual({ accent }: { accent: string }) {
+  const tr = useLandingText();
   const required = ['Python 3+','5+ yrs exp','Data Science','Remote OK'];
   const missing  = ['Spanish','PhD','Team Lead','Security+'];
   return (
     <div className="flex flex-col gap-3 h-full justify-center px-2">
-      <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 2 }}>Role criteria — Senior ML Engineer</div>
+      <div style={{ fontSize: 11, color: '#9CA3AF', marginBottom: 2 }}>{tr('Role criteria — Senior ML Engineer')}</div>
       <div className="flex flex-wrap gap-1.5">
         {required.map(k => (
           <span key={k} className="flex items-center gap-1 px-2 py-0.5 rounded-full"
             style={{ background: `${accent}12`, border: `1px solid ${accent}30`, color: accent, fontSize: 11 }}>
-            <IconCheck color={accent}/> {k}
+            <IconCheck color={accent}/> {tr(k)}
           </span>
         ))}
       </div>
@@ -237,7 +262,7 @@ function HRCriteriaVisual({ accent }: { accent: string }) {
         {missing.map(k => (
           <span key={k} className="flex items-center gap-1 px-2 py-0.5 rounded-full"
             style={{ background: 'rgba(17,24,39,0.05)', border: '1px solid rgba(17,24,39,0.12)', color: '#9CA3AF', fontSize: 11 }}>
-            <IconX color="#D1D5DB"/> {k}
+            <IconX color="#D1D5DB"/> {tr(k)}
           </span>
         ))}
       </div>
@@ -246,6 +271,7 @@ function HRCriteriaVisual({ accent }: { accent: string }) {
 }
 
 function HRBlindVisual({ accent }: { accent: string }) {
+  const tr = useLandingText();
   const r = 40, circ = 2 * Math.PI * r, score = 91, dash = (score / 100) * circ;
   return (
     <div className="flex items-center justify-center h-full gap-5">
@@ -257,13 +283,13 @@ function HRBlindVisual({ accent }: { accent: string }) {
         </svg>
         <span className="absolute inset-0 flex flex-col items-center justify-center">
           <span style={{ fontSize: 20, fontWeight: 600, color: '#111827', lineHeight: 1 }}>{score}</span>
-          <span style={{ fontSize: 10, color: '#9CA3AF', marginTop: 2 }}>Merit</span>
+          <span style={{ fontSize: 10, color: '#9CA3AF', marginTop: 2 }}>{tr('Merit')}</span>
         </span>
       </div>
       <div className="flex flex-col gap-2">
         {['Name','Location','Age','Photo'].map(field => (
           <div key={field} className="flex items-center gap-2">
-            <span style={{ fontSize: 11, color: '#9CA3AF', width: 56 }}>{field}</span>
+            <span style={{ fontSize: 11, color: '#9CA3AF', width: 56 }}>{tr(field)}</span>
             <span style={{ fontSize: 10, padding: '2px 8px', borderRadius: 9999, background: 'rgba(17,24,39,0.07)', color: '#9CA3AF', fontFamily: 'monospace', letterSpacing: 3 }}>● ● ● ●</span>
           </div>
         ))}
@@ -273,6 +299,7 @@ function HRBlindVisual({ accent }: { accent: string }) {
 }
 
 function HRPipelineVisual({ accent }: { accent: string }) {
+  const tr = useLandingText();
   const sources = [
     { name: 'Referrals', pct: 38, quality: 94 },
     { name: 'LinkedIn',  pct: 31, quality: 71 },
@@ -282,11 +309,11 @@ function HRPipelineVisual({ accent }: { accent: string }) {
   return (
     <div className="flex flex-col gap-2.5 h-full justify-center px-1">
       <div className="flex justify-between" style={{ fontSize: 10, color: '#9CA3AF', marginBottom: 2 }}>
-        <span>Source</span><span>Volume</span><span>Quality</span>
+        <span>{tr('Source')}</span><span>{tr('Volume')}</span><span>{tr('Quality')}</span>
       </div>
       {sources.map(s => (
         <div key={s.name} className="flex items-center gap-2">
-          <span style={{ fontSize: 11, color: '#6B7280', width: 64 }}>{s.name}</span>
+          <span style={{ fontSize: 11, color: '#6B7280', width: 64 }}>{tr(s.name)}</span>
           <div style={{ flex: 1, height: 6, borderRadius: 9999, background: 'rgba(17,24,39,0.07)' }}>
             <div style={{ width: `${s.pct}%`, height: '100%', borderRadius: 9999, background: accent }}/>
           </div>
@@ -355,6 +382,7 @@ function FeatureCard({ num, title, desc, visual, accent }: {
   visual: (a: string) => React.ReactNode;
   accent: string;
 }) {
+  const tr = useLandingText();
   return (
     <div
       style={{
@@ -400,9 +428,9 @@ function FeatureCard({ num, title, desc, visual, accent }: {
                 fontSize: 10, fontWeight: 600, color: accent, flexShrink: 0,
               }}
             >{num}</span>
-            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: '#111827', letterSpacing: '-0.01em' }}>{title}</h3>
+            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: '#111827', letterSpacing: '-0.01em' }}>{tr(title)}</h3>
           </div>
-          <p style={{ margin: 0, fontSize: 13, color: '#6B7280', lineHeight: 1.65, fontWeight: 400 }}>{desc}</p>
+          <p style={{ margin: 0, fontSize: 13, color: '#6B7280', lineHeight: 1.65, fontWeight: 400 }}>{tr(desc)}</p>
         </div>
       </div>
     </div>
@@ -417,6 +445,7 @@ function PricingCard({
   features: string[]; cta: string; ctaHref: string;
   highlighted?: boolean; accent: string;
 }) {
+  const tr = useLandingText();
   return (
     <div
       style={{
@@ -457,15 +486,15 @@ function PricingCard({
             fontSize: 10, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase',
             padding: '3px 10px', borderRadius: 9999,
             background: `${accent}22`, color: accent, border: `1px solid ${accent}44`,
-          }}>Most popular</span>
+          }}>{tr('Most popular')}</span>
         )}
         <div style={{ marginBottom: 20 }}>
-          <p style={{ margin: '0 0 4px', fontSize: 13, fontWeight: 500, color: highlighted ? '#9CA3AF' : '#6B7280' }}>{name}</p>
+          <p style={{ margin: '0 0 4px', fontSize: 13, fontWeight: 500, color: highlighted ? '#9CA3AF' : '#6B7280' }}>{tr(name)}</p>
           <div className="flex items-end gap-1">
-            <span style={{ fontSize: 40, fontWeight: 600, color: highlighted ? '#FFFFFF' : '#111827', lineHeight: 1, letterSpacing: '-0.03em' }}>{price}</span>
-            <span style={{ fontSize: 13, color: highlighted ? '#6B7280' : '#9CA3AF', marginBottom: 6 }}>{priceNote}</span>
+            <span style={{ fontSize: 40, fontWeight: 600, color: highlighted ? '#FFFFFF' : '#111827', lineHeight: 1, letterSpacing: '-0.03em' }}>{tr(price)}</span>
+            <span style={{ fontSize: 13, color: highlighted ? '#6B7280' : '#9CA3AF', marginBottom: 6 }}>{priceNote ? tr(priceNote) : null}</span>
           </div>
-          <p style={{ margin: '10px 0 0', fontSize: 13, color: highlighted ? '#9CA3AF' : '#6B7280', lineHeight: 1.6 }}>{desc}</p>
+          <p style={{ margin: '10px 0 0', fontSize: 13, color: highlighted ? '#9CA3AF' : '#6B7280', lineHeight: 1.6 }}>{tr(desc)}</p>
         </div>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 24 }}>
           {features.map(f => (
@@ -477,7 +506,7 @@ function PricingCard({
               }}>
                 <IconCheck color={highlighted ? accent : '#22c55e'}/>
               </span>
-              <span style={{ fontSize: 13, color: highlighted ? '#D1D5DB' : '#4B5563', lineHeight: 1.5 }}>{f}</span>
+              <span style={{ fontSize: 13, color: highlighted ? '#D1D5DB' : '#4B5563', lineHeight: 1.5 }}>{tr(f)}</span>
             </div>
           ))}
         </div>
@@ -498,7 +527,7 @@ function PricingCard({
           onMouseEnter={e => (e.currentTarget.style.transform = 'translateY(-1px)')}
           onMouseLeave={e => (e.currentTarget.style.transform = 'translateY(0)')}
         >
-          {cta} <IconArrowRight size={14} color={highlighted ? '#111827' : '#fff'}/>
+          {tr(cta)} <IconArrowRight size={14} color={highlighted ? '#111827' : '#fff'}/>
         </Link>
       </div>
     </div>
@@ -507,6 +536,7 @@ function PricingCard({
 
 // ─── Main page ────────────────────────────────────────────────────────────────
 export default function LandingPage() {
+  const tr = useLandingText();
   const [mode, setMode] = useState<Mode>('seeker');
   const [scrolled, setScrolled] = useState(false);
   const pillRef       = useRef<HTMLDivElement>(null);
@@ -515,7 +545,10 @@ export default function LandingPage() {
   const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0 });
 
   const accent  = ACCENT[mode];
-  const phrases = mode === 'seeker' ? SEEKER_PHRASES : RECRUITER_PHRASES;
+  const { locale } = useLanguage();
+  const phrases = locale === 'fr'
+    ? (mode === 'seeker' ? SEEKER_PHRASES_FR : RECRUITER_PHRASES_FR)
+    : (mode === 'seeker' ? SEEKER_PHRASES : RECRUITER_PHRASES);
   const { displayed: typedText, done: typeDone } = useLoopingTypewriter(phrases, 72, 36, 1800);
 
   useEffect(() => {
@@ -533,8 +566,7 @@ export default function LandingPage() {
     setIndicatorStyle({ left: br.left - pr.left, width: br.width });
   };
 
-  useEffect(() => { updateIndicator(mode); }, [mode]);
-  useEffect(() => { updateIndicator('seeker'); }, []);
+  useEffect(() => { updateIndicator(mode); }, [mode, locale]);
 
   const SEEKER_PLANS = [
     {
@@ -615,10 +647,11 @@ export default function LandingPage() {
           <span style={{ fontSize: 18, fontWeight: 700, color: '#111827', letterSpacing: '-0.02em' }}>Krino</span>
         </Link>
         <div className="flex items-center gap-2">
-          <Link href="/auth/login" style={{ fontSize: 13, fontWeight: 500, color: '#6B7280', padding: '8px 16px', borderRadius: 9999, textDecoration: 'none', transition: 'color 150ms ease' }}
+          <LanguageSwitcher />
+          <Link href="/auth/login" className="landing-signin" style={{ fontSize: 13, fontWeight: 500, color: '#6B7280', padding: '8px 16px', borderRadius: 9999, textDecoration: 'none', transition: 'color 150ms ease' }}
             onMouseEnter={e => (e.target as HTMLElement).style.color = '#111827'}
             onMouseLeave={e => (e.target as HTMLElement).style.color = '#6B7280'}
-          >Sign in</Link>
+          >{tr('Sign in')}</Link>
           <Link href="/auth/register" style={{
             fontSize: 13, fontWeight: 500, color: '#FFFFFF',
             padding: '8px 20px', borderRadius: 9999,
@@ -629,7 +662,7 @@ export default function LandingPage() {
           }}
             onMouseEnter={e => { (e.target as HTMLElement).style.opacity = '0.88'; (e.target as HTMLElement).style.transform = 'translateY(-1px)'; }}
             onMouseLeave={e => { (e.target as HTMLElement).style.opacity = '1'; (e.target as HTMLElement).style.transform = 'translateY(0)'; }}
-          >Get started</Link>
+          >{tr('Get started')}</Link>
         </div>
       </header>
 
@@ -660,13 +693,13 @@ export default function LandingPage() {
                 }}>{['AK','JT','PM'][i]}</div>
               ))}
             </div>
-            <span style={{ fontSize: 12, fontWeight: 500, color: '#6B7280' }}>Trusted by 2,800+ job seekers & recruiters</span>
+            <span style={{ fontSize: 12, fontWeight: 500, color: '#6B7280' }}>{tr('Trusted by 2,800+ job seekers & recruiters')}</span>
           </div>
 
           {/* mode toggle */}
           <div
             ref={pillRef}
-            role="group" aria-label="Select user mode"
+            role="group" aria-label={tr('Select user mode')}
             style={{
               position: 'relative', display: 'inline-flex', alignItems: 'center',
               background: 'rgba(255,255,255,0.75)', backdropFilter: 'blur(8px)',
@@ -683,10 +716,10 @@ export default function LandingPage() {
             }}/>
             <button ref={seekerRef} onClick={() => setMode('seeker')} aria-pressed={mode === 'seeker'}
               style={{ position: 'relative', zIndex: 1, padding: '7px 18px', borderRadius: 9999, fontSize: 13, fontWeight: 500, color: mode === 'seeker' ? '#fff' : '#6B7280', background: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 200ms ease', whiteSpace: 'nowrap' }}
-            >Job Hunter</button>
+            >{tr('Job Hunter')}</button>
             <button ref={recruiterRef} onClick={() => setMode('recruiter')} aria-pressed={mode === 'recruiter'}
               style={{ position: 'relative', zIndex: 1, padding: '7px 18px', borderRadius: 9999, fontSize: 13, fontWeight: 500, color: mode === 'recruiter' ? '#fff' : '#6B7280', background: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 200ms ease', whiteSpace: 'nowrap' }}
-            >HR Teams</button>
+            >{tr('HR Teams')}</button>
           </div>
 
           {/* headline */}
@@ -697,13 +730,13 @@ export default function LandingPage() {
             letterSpacing: '-0.025em', color: '#111827', maxWidth: 900,
           }}>
             {mode === 'seeker' ? (
-              <>Is your resume<br/>
+              <>{tr('Is your resume')}<br/>
                 <span style={{ color: accent.color }}>
                   {typedText}{!typeDone && <span className="tw-cursor" aria-hidden>|</span>}
                 </span>
               </>
             ) : (
-              <>Find the right hire<br/>
+              <>{tr('Find the right hire')}<br/>
                 <span style={{ color: accent.color }}>
                   {typedText}{!typeDone && <span className="tw-cursor" aria-hidden>|</span>}
                 </span>
@@ -717,8 +750,8 @@ export default function LandingPage() {
             lineHeight: 1.7, color: '#6B7280', maxWidth: 580, letterSpacing: '0.01em',
           }}>
             {mode === 'seeker'
-              ? 'ATS systems reject 75% of resumes before a human sees them. Krino shows you exactly why — and how to fix it in seconds.'
-              : 'Manual screening wastes 80% of recruiter time on unqualified resumes. Krino ranks candidates instantly against your exact criteria.'}
+              ? tr('ATS systems reject 75% of resumes before a human sees them. Krino shows you exactly why — and how to fix it in seconds.')
+              : tr('Manual screening wastes 80% of recruiter time on unqualified resumes. Krino ranks candidates instantly against your exact criteria.')}
           </p>
 
           <div className="flex items-center gap-3 flex-wrap justify-center">
@@ -733,7 +766,7 @@ export default function LandingPage() {
               onMouseEnter={e => { (e.target as HTMLElement).style.transform = 'translateY(-2px)'; }}
               onMouseLeave={e => { (e.target as HTMLElement).style.transform = 'translateY(0)'; }}
             >
-              {mode === 'seeker' ? 'Analyse my resume' : 'Start screening'}
+              {mode === 'seeker' ? tr('Analyse my resume') : tr('Start screening')}
               <IconArrowRight size={15} color="#ffffff"/>
             </Link>
             <Link href="#features" style={{
@@ -745,14 +778,14 @@ export default function LandingPage() {
             }}
               onMouseEnter={e => { (e.target as HTMLElement).style.borderColor = 'rgba(17,24,39,0.28)'; (e.target as HTMLElement).style.color = '#111827'; }}
               onMouseLeave={e => { (e.target as HTMLElement).style.borderColor = 'rgba(17,24,39,0.14)'; (e.target as HTMLElement).style.color = '#4B5563'; }}
-            >See how it works</Link>
+            >{tr('See how it works')}</Link>
           </div>
 
           <div style={{ marginTop: 48, display: 'flex', alignItems: 'center', gap: 24, flexWrap: 'wrap', justifyContent: 'center' }}>
             {[{ val: '75%', label: 'ATS rejection rate' },{ val: '2.8K', label: 'Resumes analysed' },{ val: '94%', label: 'Pass-rate improvement' }].map(s => (
               <div key={s.val} className="flex items-center gap-2">
                 <span style={{ fontSize: 18, fontWeight: 600, color: '#111827' }}>{s.val}</span>
-                <span style={{ fontSize: 12, color: '#9CA3AF', fontWeight: 400 }}>{s.label}</span>
+                <span style={{ fontSize: 12, color: '#9CA3AF', fontWeight: 400 }}>{tr(s.label)}</span>
                 <span style={{ color: '#E5E7EB', margin: '0 4px' }}>·</span>
               </div>
             ))}
@@ -764,7 +797,7 @@ export default function LandingPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 32 }}>
             <div style={{ height: 1, flex: 1, background: 'rgba(17,24,39,0.08)' }}/>
             <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#9CA3AF' }}>
-              {mode === 'seeker' ? 'Job Hunter Features' : 'HR Teams Features'}
+              {mode === 'seeker' ? tr('Job Hunter Features') : tr('HR Teams Features')}
             </span>
             <div style={{ height: 1, flex: 1, background: 'rgba(17,24,39,0.08)' }}/>
           </div>
@@ -808,8 +841,8 @@ export default function LandingPage() {
                   alignItems: 'center', justifyContent: 'center', gap: 8,
                 }}>
                   <span style={{ fontSize: 22 }}>🚀</span>
-                  <span style={{ fontSize: 13, color: '#9CA3AF', fontWeight: 500 }}>More coming soon</span>
-                  <span style={{ fontSize: 11, color: '#D1D5DB' }}>ATS integrations & more</span>
+                  <span style={{ fontSize: 13, color: '#9CA3AF', fontWeight: 500 }}>{tr('More coming soon')}</span>
+                  <span style={{ fontSize: 11, color: '#D1D5DB' }}>{tr('ATS integrations & more')}</span>
                 </div>
               </div>
             </div>
@@ -831,12 +864,12 @@ export default function LandingPage() {
                 { quote: '"My ATS score went from 51 to 89 in one session. The keyword gap view is the most useful job-search tool I have ever seen."', name: 'Priya M.', role: 'Product Manager', avatar: '#22c55e', initials: 'PM' },
               ].map((t, i, arr) => (
                 <div key={t.name} style={{ padding: '0 36px', borderRight: i < arr.length - 1 ? '1px solid rgba(17,24,39,0.07)' : 'none' }} className="testimonial-item">
-                  <p style={{ margin: '0 0 20px', fontSize: 14, color: '#4B5563', lineHeight: 1.75, fontStyle: 'italic' }}>{t.quote}</p>
+                  <p style={{ margin: '0 0 20px', fontSize: 14, color: '#4B5563', lineHeight: 1.75, fontStyle: 'italic' }}>{tr(t.quote)}</p>
                   <div className="flex items-center gap-3">
                     <div style={{ width: 36, height: 36, borderRadius: '50%', background: t.avatar, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, color: '#fff' }}>{t.initials}</div>
                     <div>
                       <div style={{ fontSize: 13, fontWeight: 600, color: '#111827' }}>{t.name}</div>
-                      <div style={{ fontSize: 11, color: '#9CA3AF' }}>{t.role}</div>
+                      <div style={{ fontSize: 11, color: '#9CA3AF' }}>{tr(t.role)}</div>
                     </div>
                   </div>
                 </div>
@@ -850,18 +883,18 @@ export default function LandingPage() {
           <div style={{ textAlign: 'center', marginBottom: 48 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 32 }}>
               <div style={{ height: 1, flex: 1, background: 'rgba(17,24,39,0.08)' }}/>
-              <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#9CA3AF' }}>Pricing</span>
+              <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#9CA3AF' }}>{tr('Pricing')}</span>
               <div style={{ height: 1, flex: 1, background: 'rgba(17,24,39,0.08)' }}/>
             </div>
-            <h2 style={{ margin: '0 0 12px', fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 500, color: '#111827', letterSpacing: '-0.025em', lineHeight: 1.1 }}>Simple, transparent pricing.</h2>
+            <h2 style={{ margin: '0 0 12px', fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 500, color: '#111827', letterSpacing: '-0.025em', lineHeight: 1.1 }}>{tr('Simple, transparent pricing.')}</h2>
             <p style={{ fontSize: 16, fontWeight: 300, color: '#6B7280', letterSpacing: '0.01em', lineHeight: 1.7 }}>
-              {mode === 'seeker' ? 'Start free. Upgrade when you need more analyses or AI rewrites.' : 'Start free with one role. Scale when your pipeline grows.'}
+              {mode === 'seeker' ? tr('Start free. Upgrade when you need more analyses or AI rewrites.') : tr('Start free with one role. Scale when your pipeline grows.')}
             </p>
           </div>
           <div style={{ display: 'flex', gap: 12, alignItems: 'stretch' }} className="pricing-grid">
             {plans.map(plan => <PricingCard key={plan.name} {...plan} accent={accent.color}/>)}
           </div>
-          <p style={{ textAlign: 'center', marginTop: 24, fontSize: 12, color: '#9CA3AF' }}>All plans include a 14-day free trial. No credit card required to start.</p>
+          <p style={{ textAlign: 'center', marginTop: 24, fontSize: 12, color: '#9CA3AF' }}>{tr('All plans include a 14-day free trial. No credit card required to start.')}</p>
         </section>
 
         {/* ── CTA ── */}
@@ -878,11 +911,11 @@ export default function LandingPage() {
                 background: `radial-gradient(ellipse, ${accent.color}22 0%, transparent 70%)`,
                 pointerEvents: 'none',
               }}/>
-              <p style={{ margin: '0 0 12px', fontSize: 12, fontWeight: 500, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#6B7280' }}>Get started for free</p>
+              <p style={{ margin: '0 0 12px', fontSize: 12, fontWeight: 500, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#6B7280' }}>{tr('Get started for free')}</p>
               <h2 style={{ margin: '0 0 16px', fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 500, color: '#FFFFFF', letterSpacing: '-0.02em', lineHeight: 1.15 }}>
-                {mode === 'seeker' ? 'Your resume is getting rejected. Fix it now.' : 'Stop screening manually. Let Krino rank candidates.'}
+                {mode === 'seeker' ? tr('Your resume is getting rejected. Fix it now.') : tr('Stop screening manually. Let Krino rank candidates.')}
               </h2>
-              <p style={{ margin: '0 0 36px', fontSize: 15, color: '#6B7280', fontWeight: 300, lineHeight: 1.7 }}>No credit card. Takes 60 seconds. Results are instant.</p>
+              <p style={{ margin: '0 0 36px', fontSize: 15, color: '#6B7280', fontWeight: 300, lineHeight: 1.7 }}>{tr('No credit card. Takes 60 seconds. Results are instant.')}</p>
               <Link href="/auth/register" style={{
                 display: 'inline-flex', alignItems: 'center', gap: 8,
                 padding: '14px 32px', borderRadius: 9999,
@@ -894,7 +927,7 @@ export default function LandingPage() {
                 onMouseEnter={e => (e.target as HTMLElement).style.transform = 'translateY(-2px)'}
                 onMouseLeave={e => (e.target as HTMLElement).style.transform = 'translateY(0)'}
               >
-                {mode === 'seeker' ? 'Analyse my resume free' : 'Start screening free'}
+                {mode === 'seeker' ? tr('Analyse my resume free') : tr('Start screening free')}
                 <IconArrowRight size={15} color="#111827"/>
               </Link>
             </div>
@@ -919,7 +952,7 @@ export default function LandingPage() {
             <Link key={l} href="#" style={{ fontSize: 12, color: '#9CA3AF', textDecoration: 'none', transition: 'color 150ms' }}
               onMouseEnter={e => (e.target as HTMLElement).style.color = '#111827'}
               onMouseLeave={e => (e.target as HTMLElement).style.color = '#9CA3AF'}
-            >{l}</Link>
+            >{tr(l)}</Link>
           ))}
         </div>
       </footer>
@@ -952,6 +985,11 @@ export default function LandingPage() {
           .testimonial-item:last-child { border-right: none; grid-column: span 2; padding-top: 24px; border-top: 1px solid rgba(17,24,39,0.07); }
           .pricing-grid { flex-wrap: wrap !important; }
           .pricing-grid > div { min-width: calc(50% - 6px) !important; }
+        }
+        @media (max-width: 480px) {
+          .landing-signin { padding-left: 4px !important; padding-right: 4px !important; }
+          header { padding: 0 10px !important; }
+          header a span { display: none; }
         }
         * { box-sizing: border-box; }
         html { scroll-behavior: smooth; }

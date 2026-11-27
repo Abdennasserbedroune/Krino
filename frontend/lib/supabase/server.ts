@@ -13,7 +13,7 @@ import { cookies } from 'next/headers'
  *
  * 2. Named createClient export (matches pattern used by existing API routes):
  *    import { createClient } from '@/lib/supabase/server'
- *    const supabase = createClient()
+ *    const supabase = await createClient()
  *
  * Both patterns produce a correctly cookie-backed server client.
  */
@@ -50,36 +50,9 @@ export async function createSupabaseServerClient() {
 }
 
 /**
- * Synchronous factory alias — matches the `createClient()` import pattern
- * used by all existing API routes in this codebase.
- *
- * Note: cookies() in Next.js 14+ returns a synchronous store inside
- * Route Handlers (where it's always called), so this works correctly.
- * For Server Components use createSupabaseServerClient() (async) instead.
+ * Alias kept for the `createClient()` import pattern used by API routes.
+ * Must be awaited: cookies() is async in Next.js 15+.
  */
-export function createClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-
-  // cookies() is sync-compatible inside Route Handlers in Next.js 14
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { cookies: syncCookies } = require('next/headers')
-  const cookieStore = syncCookies()
-
-  return createServerClient(url, key, {
-    cookies: {
-      getAll() {
-        return cookieStore.getAll()
-      },
-      setAll(cookiesToSet: { name: string; value: string; options?: object }[]) {
-        try {
-          cookiesToSet.forEach(({ name, value, options }: { name: string; value: string; options?: object }) =>
-            cookieStore.set(name, value, options)
-          )
-        } catch {
-          // Safe to ignore in Server Components
-        }
-      },
-    },
-  })
+export async function createClient() {
+  return createSupabaseServerClient()
 }

@@ -1,22 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import Groq from "groq-sdk";
+import { createCompletion, isAiConfigured, AiError } from "@/lib/ai/client";
 
 export const maxDuration = 60; // Allow up to 60s for Vercel Hobby limits if dealing with longer CVs
 
 export async function POST(
     req: NextRequest,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const supabase = createClient();
+        const supabase = await createClient();
         const { data: { user }, error: authError } = await supabase.auth.getUser();
 
         if (authError || !user) {
             return NextResponse.json({ detail: "Unauthorized" }, { status: 401 });
         }
 
-        const id = parseInt(params.id, 10);
+        const id = parseInt((await params).id, 10);
         if (isNaN(id)) {
             return NextResponse.json({ detail: "Invalid CV ID" }, { status: 400 });
         }
@@ -32,11 +32,9 @@ export async function POST(
             return NextResponse.json({ detail: "CV not found" }, { status: 404 });
         }
 
-        if (!process.env.GROQ_API_KEY) {
-            return NextResponse.json({ detail: "Groq API key is not configured" }, { status: 500 });
+        if (!isAiConfigured()) {
+            return NextResponse.json({ detail: "AI service is not configured" }, { status: 500 });
         }
-
-        const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
         let rawText = cv.extracted_cv?.raw_text || "";
         if (!rawText) {
@@ -73,12 +71,11 @@ Based on this CV, provide comprehensive feedback:
 
 Return a JSON object with these exact keys: 'key_weaknesses', 'improvements', 'missing_elements', 'section_changes', 'overall_score'`;
 
-        const chatCompletion = await groq.chat.completions.create({
+        const chatCompletion = await createCompletion({
             messages: [
                 { role: "system", content: systemPrompt },
                 { role: "user", content: userPrompt }
             ],
-            model: "llama-3.1-8b-instant",
             temperature: 0.2,
             response_format: { type: "json_object" },
             max_tokens: 4000,
@@ -86,7 +83,7 @@ Return a JSON object with these exact keys: 'key_weaknesses', 'improvements', 'm
 
         const content = chatCompletion.choices[0]?.message?.content?.trim();
         if (!content) {
-            throw new Error("Empty response from Groq");
+            throw new Error("Empty response from the AI model");
         }
 
         const suggestions = JSON.parse(content);
@@ -116,6 +113,7 @@ Return a JSON object with these exact keys: 'key_weaknesses', 'improvements', 'm
         return NextResponse.json(updatedCv, { status: 200 });
 
     } catch (error: any) {
+        if (error instanceof AiError) return NextResponse.json({ detail: error.message }, { status: 503 });
         console.error("Analyze CV handler failed:", error);
         return NextResponse.json({ detail: "Internal Server Error" }, { status: 500 });
     }

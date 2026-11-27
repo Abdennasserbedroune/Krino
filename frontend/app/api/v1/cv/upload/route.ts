@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { contentTypeFor, storageName } from "./storage-file";
 
 export const maxDuration = 30;
 
@@ -9,9 +10,9 @@ export async function POST(req: NextRequest) {
     try {
         // ── Step 1: Auth ──────────────────────────────────────────────────────
         console.log("[cv/upload] step=auth");
-        let supabase: ReturnType<typeof createClient>;
+        let supabase: Awaited<ReturnType<typeof createClient>>;
         try {
-            supabase = createClient();
+            supabase = await createClient();
         } catch (e: any) {
             console.error("[cv/upload] step=auth failed to create client:", e?.message);
             throw e;
@@ -74,7 +75,7 @@ export async function POST(req: NextRequest) {
 
         // ── Step 4: Read buffer ───────────────────────────────────────────────
         console.log("[cv/upload] step=readBuffer");
-        filePath = `${user.id}/${Date.now()}_${file.name}`;
+        filePath = `${user.id}/${Date.now()}_${storageName(file.name)}`;
         let buffer: Buffer;
         try {
             const arrayBuffer = await file.arrayBuffer();
@@ -89,7 +90,7 @@ export async function POST(req: NextRequest) {
         const { error: uploadError } = await supabase.storage
             .from("cvs")
             .upload(filePath, buffer, {
-                contentType: file.type || "application/octet-stream",
+                contentType: contentTypeFor(ext!),
                 upsert: false,
             });
 
@@ -188,7 +189,7 @@ export async function POST(req: NextRequest) {
         // Last-resort cleanup: remove the file from storage if we uploaded it
         if (filePath) {
             try {
-                const supabase = createClient();
+                const supabase = await createClient();
                 await supabase.storage.from("cvs").remove([filePath]);
             } catch (_) { /* best effort */ }
         }

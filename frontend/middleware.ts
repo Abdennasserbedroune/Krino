@@ -12,11 +12,12 @@ const rateLimitMap = new Map<string, { count: number; resetAt: number }>()
 const RATE_LIMIT_MAX = 10       // max requests
 const RATE_LIMIT_WINDOW = 10_000 // per 10 seconds (ms)
 
-// Keep in sync with the canonical auth routes under /auth/
+// Server-side auth endpoints only. Password sign-in/sign-up go straight from
+// the browser to Supabase (which rate-limits itself), so limiting the page
+// GETs would only 429 real users on prefetch/RSC requests.
 const AUTH_RATE_LIMITED_PATHS = [
   '/api/auth',
-  '/auth/sign-in',
-  '/auth/sign-up',
+  '/auth/callback',
 ]
 
 function getRateLimitKey(request: NextRequest): string {
@@ -119,7 +120,7 @@ export async function middleware(request: NextRequest) {
 
   // 7. No session → redirect to canonical sign-in
   if (!user) {
-    const loginUrl = new URL('/auth/sign-in', request.url)
+    const loginUrl = new URL('/auth/login', request.url)
     loginUrl.searchParams.set('next', pathname)
     return NextResponse.redirect(loginUrl)
   }
@@ -140,7 +141,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // 10. Recruiter trying to access /dashboard (seeker area) → redirect to recruiter home
-  if (role === 'recruiter' && !pathname.startsWith('/dashboard/recruiter')) {
+  if (role === 'recruiter' && !pathname.startsWith('/dashboard/recruiter') && pathname !== '/dashboard/settings') {
     return NextResponse.redirect(new URL(home, request.url))
   }
 

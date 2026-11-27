@@ -12,7 +12,7 @@ export default function Protected({ children }: { children: ReactNode }) {
     // pressing Back from sign-in will never return to a guarded route.
     useEffect(() => {
         if (!loading && !session) {
-            router.replace("/auth/sign-in");
+            router.replace("/auth/login");
         }
     }, [loading, session, router]);
 
@@ -22,7 +22,7 @@ export default function Protected({ children }: { children: ReactNode }) {
     useEffect(() => {
         const handlePageShow = (e: PageTransitionEvent) => {
             if (e.persisted && !session) {
-                window.location.replace("/auth/sign-in");
+                window.location.replace("/auth/login");
             }
         };
         window.addEventListener("pageshow", handlePageShow);

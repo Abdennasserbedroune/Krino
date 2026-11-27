@@ -30,7 +30,7 @@ function PublicationForm({ item, onChange, onDelete }: { item: CvPublicationItem
 }
 
 export function PublicationsSection() {
-  const items = useCvBuilderStore((s) => s.draft?.data.publications ?? []);
+  const items = useCvBuilderStore((s) => s.draft?.data.publications) ?? [];
   const updateData = useCvBuilderStore((s) => s.updateData);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -41,7 +41,7 @@ export function PublicationsSection() {
 
   return (
     <div className="flex flex-col gap-2">
-      <SectionHeader sectionKey="publications" />
+      <SectionHeader label="Publications" />
       <div className="px-4 pb-4 flex flex-col gap-2">
         <Button variant="outline" size="sm" onClick={add} className="self-start h-8"><Plus className="h-3.5 w-3.5 mr-1.5" /> Add Publication</Button>
         {items.map((item) => (

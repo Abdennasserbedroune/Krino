@@ -12,7 +12,7 @@ export function SummarySection() {
 
   return (
     <div className="flex flex-col gap-4">
-      <SectionHeader sectionKey="summary" />
+      <SectionHeader label="Summary" />
 
       <div className="px-4 pb-4">
         <CvField

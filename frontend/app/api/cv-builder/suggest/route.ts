@@ -6,12 +6,12 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import Groq from "groq-sdk";
+import { createCompletion, isAiConfigured, AiError } from "@/lib/ai/client";
 
 export const maxDuration = 60;
 
 /**
- * Groq json_object mode can return variants as an object instead of an array
+ * JSON mode can return variants as an object instead of an array
  * e.g. { "Objective": "...", "About Me": "..." }  →  we normalise to string[].
  */
 function normaliseVariants(raw: unknown): string[] {
@@ -27,7 +27,7 @@ function normaliseVariants(raw: unknown): string[] {
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return NextResponse.json({ detail: "Unauthorized" }, { status: 401 });
 
@@ -52,10 +52,8 @@ export async function POST(req: NextRequest) {
     if (dbError || !draft)
       return NextResponse.json({ detail: "Draft not found" }, { status: 404 });
 
-    if (!process.env.GROQ_API_KEY)
-      return NextResponse.json({ detail: "GROQ_API_KEY not configured" }, { status: 500 });
-
-    const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+    if (!isAiConfigured())
+      return NextResponse.json({ detail: "AI service is not configured" }, { status: 500 });
 
     const actionInstructions: Record<string, string> = {
       improve:  "Rewrite to be more impactful, professional, and results-oriented.",
@@ -84,27 +82,31 @@ Field: ${field}
 Current value: "${String(currentValue).slice(0, 1500)}"
 Action: ${instruction}`;
 
-    const completion = await groq.chat.completions.create({
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user",   content: userPrompt },
-      ],
-      model: "llama-3.3-70b-versatile",
-      temperature: 0.65,
-      response_format: { type: "json_object" },
-      max_tokens: 1500,
-    });
+    // The model occasionally returns a mangled shape, so allow one retry.
+    let variants: string[] = [];
+    for (let attempt = 0; attempt < 2 && !variants.length; attempt++) {
+      const completion = await createCompletion({
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user",   content: userPrompt },
+        ],
+        temperature: 0.65,
+        response_format: { type: "json_object" },
+        max_tokens: 1500,
+      });
 
-    const content = completion.choices[0]?.message?.content?.trim();
-    if (!content) throw new Error("Empty response from Groq");
+      const parsed = JSON.parse(completion.choices[0].message.content);
 
-    const parsed = JSON.parse(content);
+      // Normalise: handle both array and object shapes from the LLM
+      variants = normaliseVariants(parsed.variants ?? parsed);
+    }
 
-    // Normalise: handle both array and object shapes from the LLM
-    const variants = normaliseVariants(parsed.variants ?? parsed);
+    if (!variants.length)
+      return NextResponse.json({ detail: "The AI returned no suggestions. Please try again." }, { status: 502 });
 
     return NextResponse.json({ variants }, { status: 200 });
   } catch (err: unknown) {
+    if (err instanceof AiError) return NextResponse.json({ detail: err.message }, { status: 503 });
     console.error("[cv-builder/suggest POST]", err);
     return NextResponse.json({ detail: "Internal Server Error" }, { status: 500 });
   }

@@ -22,7 +22,7 @@ function emptyItem(): CvLanguageItem {
 }
 
 export function LanguagesSection() {
-  const items = useCvBuilderStore((s) => s.draft?.data.languages ?? []);
+  const items = useCvBuilderStore((s) => s.draft?.data.languages) ?? [];
   const updateData = useCvBuilderStore((s) => s.updateData);
 
   const update = (id: string, patch: Partial<CvLanguageItem>) =>
@@ -32,7 +32,7 @@ export function LanguagesSection() {
 
   return (
     <div className="flex flex-col gap-2">
-      <SectionHeader sectionKey="languages" />
+      <SectionHeader label="Languages" />
       <div className="px-4 pb-4 flex flex-col gap-3">
         {items.map((item) => (
           <div key={item.id} className="flex items-end gap-2">

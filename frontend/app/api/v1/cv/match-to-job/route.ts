@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import Groq from "groq-sdk";
+import { createCompletion, isAiConfigured } from "@/lib/ai/client";
 
 export const maxDuration = 60;
 
-const ANALYSIS_MODEL = "qwen/qwen3-32b";
 
 // ─── Utilities ───────────────────────────────────────────────────────────────
 
@@ -49,8 +48,8 @@ function parseCandidateYears(text: string): number {
 function parseRequiredYears(rangeStr: string): number {
   const digits = (rangeStr || "").match(/\d+/g) || [];
   if (!digits.length) return 0;
-  if (digits.length === 1) return parseInt(digits[0], 10);
-  return Math.round((parseInt(digits[0], 10) + parseInt(digits[1], 10)) / 2);
+  if (digits.length === 1) return parseInt(digits[0] ?? "0", 10);
+  return Math.round((parseInt(digits[0] ?? "0", 10) + parseInt(digits[1] ?? "0", 10)) / 2);
 }
 
 function experienceScore(candidateYears: number, requiredRange: string): number {
@@ -70,7 +69,6 @@ function experienceScore(candidateYears: number, requiredRange: string): number 
 // ─── Single-pass analysis ────────────────────────────────────────────────────────
 
 async function runFullAnalysis(
-  groq: Groq,
   jobDescription: string,
   jobTitle: string,
   jobCategory: string,
@@ -160,40 +158,23 @@ async function runFullAnalysis(
     '  "application_ready": boolean\n' +
     "}";
 
-  try {
-    const resp = await groq.chat.completions.create({
-      model: ANALYSIS_MODEL,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user",   content: userPrompt   },
-      ],
-      temperature: 0.15,
-      response_format: { type: "json_object" },
-      max_tokens: 3000,
-    });
-    return JSON.parse(resp.choices[0].message.content ?? "{}");
-  } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : String(e);
-    return {
-      extracted_requirements: { required_skills: [], nice_to_have: [], experience_years: "", seniority_level: "", key_responsibilities: [] },
-      semantic_skills_score: null,
-      overall_verdict: "Analysis unavailable — please try again.",
-      hire_probability: "N/A",
-      overall_reason: `Analysis failed: ${msg}`,
-      strengths: [],
-      gaps: [],
-      actionable_advice: ["Try again in a few seconds."],
-      roadmap: [],
-      application_ready: false,
-    };
-  }
+  const resp = await createCompletion({
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user",   content: userPrompt   },
+    ],
+    temperature: 0.15,
+    response_format: { type: "json_object" },
+    max_tokens: 3000,
+  });
+  return JSON.parse(resp.choices[0].message.content ?? "{}");
 }
 
 // ─── Route ────────────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return NextResponse.json({ detail: "Unauthorized" }, { status: 401 });
 
@@ -213,7 +194,7 @@ export async function POST(req: NextRequest) {
       .from("cvs").select("*").eq("id", cvId).eq("user_id", user.id).single();
 
     if (dbError || !cv)           return NextResponse.json({ detail: "CV not found" }, { status: 404 });
-    if (!process.env.GROQ_API_KEY) return NextResponse.json({ detail: "Groq API key not configured" }, { status: 500 });
+    if (!isAiConfigured()) return NextResponse.json({ detail: "AI service is not configured" }, { status: 500 });
 
     const rawText    = ((cv.extracted_cv as Record<string, unknown>)?.raw_text as string) || "";
     const structured = (cv.structured_data as Record<string, unknown>) || {};
@@ -232,8 +213,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const groq     = new Groq({ apiKey: process.env.GROQ_API_KEY });
-    const analysis = await runFullAnalysis(groq, jobDesc, jobTitle, jobCategory, expRequired, skillsHint, structured, rawText, cvScore);
+    const analysis = await runFullAnalysis(jobDesc, jobTitle, jobCategory, expRequired, skillsHint, structured, rawText, cvScore);
 
     const extractedExpYears = (analysis.extracted_requirements as any)?.experience_years || expRequired;
     const candidateYears    = parseCandidateYears(rawText);

@@ -31,9 +31,9 @@ export function PageSection() {
               )}
             >
               {/* Visual paper icon */}
-              <div
+              <span
                 className={cn(
-                  "border-2 rounded-sm",
+                  "block border-2 rounded-sm",
                   design.paperSize === size ? "border-seeker/60" : "border-muted-foreground/30"
                 )}
                 style={{

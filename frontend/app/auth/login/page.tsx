@@ -48,6 +48,15 @@ function mapAuthError(msg: string): string {
 }
 
 function getDashboardRoute(role: string | null | undefined): string {
+  // Honour ?next= set by the middleware, but only for same-origin dashboard
+  // paths (blocks open redirects like ?next=//evil.com).
+  if (typeof window !== 'undefined') {
+    const next = new URLSearchParams(window.location.search).get('next');
+    if (next && (next === '/dashboard' || next.startsWith('/dashboard/'))) {
+      const wantsRecruiter = next.startsWith('/dashboard/recruiter');
+      if (wantsRecruiter === (role === 'recruiter')) return next;
+    }
+  }
   if (role === 'recruiter') return '/dashboard/recruiter';
   return '/dashboard';
 }
@@ -82,6 +91,13 @@ export default function LoginPage() {
       }
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // /auth/callback redirects here with ?error=… when sign-in or confirmation fails.
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get('error');
+    if (code === 'oauth_failed') setError('Google sign-in failed. Please try again.');
+    if (code === 'confirmation_failed') setError('That confirmation link is invalid or has expired.');
   }, []);
 
   const pickRole = (r: Role) => { setRole(r); setStep('form'); setError(null); };
@@ -131,6 +147,7 @@ export default function LoginPage() {
 
       {step === 'role' && (
         <Card>
+          {error && <p role="alert" style={{ marginBottom: 16, fontSize: 13, color: '#dc2626', textAlign: 'center' }}>{error}</p>}
           <h1 style={{ margin: '0 0 8px', fontSize: 26, fontWeight: 600, color: '#111827', letterSpacing: '-.02em' }}>Welcome back</h1>
           <p style={{ margin: '0 0 28px', fontSize: 14, color: '#6B7280' }}>How are you using Krino?</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

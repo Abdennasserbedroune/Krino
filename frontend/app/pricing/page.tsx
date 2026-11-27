@@ -9,7 +9,7 @@ export default function PricingPage() {
                 <div className="container mx-auto px-6 h-16 flex items-center justify-between">
                     <Link href="/" className="font-serif text-2xl font-medium tracking-tight">Pathwise</Link>
                     <div className="flex items-center gap-4">
-                        <Link href="/auth/signin" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                        <Link href="/auth/login" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
                             Sign in
                         </Link>
                         <Link href="/dashboard" className="glass-button px-5 py-2 text-sm font-medium">

@@ -3,17 +3,17 @@ import { createClient } from "@/lib/supabase/server";
 
 export async function GET(
     req: NextRequest,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const supabase = createClient();
+        const supabase = await createClient();
         const { data: { user }, error: authError } = await supabase.auth.getUser();
 
         if (authError || !user) {
             return NextResponse.json({ detail: "Unauthorized" }, { status: 401 });
         }
 
-        const id = parseInt(params.id, 10);
+        const id = parseInt((await params).id, 10);
         if (isNaN(id)) {
             return NextResponse.json({ detail: "Invalid CV ID" }, { status: 400 });
         }
@@ -39,17 +39,17 @@ export async function GET(
 
 export async function DELETE(
     req: NextRequest,
-    { params }: { params: { id: string } }
+    { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const supabase = createClient();
+        const supabase = await createClient();
         const { data: { user }, error: authError } = await supabase.auth.getUser();
 
         if (authError || !user) {
             return NextResponse.json({ detail: "Unauthorized" }, { status: 401 });
         }
 
-        const id = parseInt(params.id, 10);
+        const id = parseInt((await params).id, 10);
         if (isNaN(id)) {
             return NextResponse.json({ detail: "Invalid CV ID" }, { status: 400 });
         }

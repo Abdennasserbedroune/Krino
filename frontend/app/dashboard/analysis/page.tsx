@@ -103,7 +103,7 @@ export default function AnalysisPage() {
 
     useEffect(() => {
         if (!accessToken) {
-            router.push("/auth/sign-in");
+            router.push("/auth/login");
             return;
         }
         void fetchCvs();

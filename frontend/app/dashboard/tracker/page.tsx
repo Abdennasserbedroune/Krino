@@ -329,7 +329,7 @@ export default function TrackerPage() {
                             exit={{ opacity: 0, scale: 0.96 }}
                             transition={SPRING}
                             draggable
-                            onDragStart={e => onDragStart(e, app.id)}
+                            onDragStart={e => onDragStart(e as unknown as React.DragEvent, app.id)}
                             onDragEnd={() => setDragging(null)}
                             onClick={() => setDetail({ open: true, app, newNote: app.notes ?? '', newEventType: 'note', saving: false })}
                             style={{

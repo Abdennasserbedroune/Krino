@@ -47,7 +47,7 @@ function VolunteerForm({ item, onChange, onDelete }: { item: CvVolunteerItem; on
 }
 
 export function VolunteerSection() {
-  const items = useCvBuilderStore((s) => s.draft?.data.volunteer ?? []);
+  const items = useCvBuilderStore((s) => s.draft?.data.volunteer) ?? [];
   const updateData = useCvBuilderStore((s) => s.updateData);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -58,7 +58,7 @@ export function VolunteerSection() {
 
   return (
     <div className="flex flex-col gap-2">
-      <SectionHeader sectionKey="volunteer" />
+      <SectionHeader label="Volunteer" />
       <div className="px-4 pb-4 flex flex-col gap-2">
         <Button variant="outline" size="sm" onClick={add} className="self-start h-8"><Plus className="h-3.5 w-3.5 mr-1.5" /> Add Volunteer</Button>
         {items.map((item) => (

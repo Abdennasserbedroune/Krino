@@ -54,7 +54,7 @@ const ROLE_MAP: RoleMapping[] = [
   { role: "Mobile Developer", category: "software-dev", search: "mobile developer",
     patterns: [/\b(mobile developer|ios developer|android developer|react native|flutter|swift|kotlin)\b/i] },
   { role: "Software Engineer", category: "software-dev", search: "software engineer",
-    patterns: [/\b(software engineer|software developer|programmer|coder)\b/i] },
+    patterns: [/\b(software engineer|software developer|web developer|programmer|coder|(?<!business )developer|d[ée]veloppeu(r|se))(?![a-z])/i] },
 
   // ——— Product ————————————————————————————————————————————————————
   { role: "Product Manager", category: "product", search: "product manager",
@@ -158,7 +158,7 @@ function detectRole(text: string): RoleMapping | null {
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return NextResponse.json({ detail: "Unauthorized" }, { status: 401 });
 

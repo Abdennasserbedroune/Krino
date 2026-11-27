@@ -55,14 +55,14 @@ function CustomSectionBlock({ section, onUpdate, onDelete }: { section: CvCustom
   return (
     <div className="rounded-lg border border-border overflow-hidden">
       <div className="flex items-center gap-2 px-3 py-2.5 bg-muted/30">
-        <button onClick={() => setIsOpen(!isOpen)} className="flex-1 flex items-center justify-between">
-          <input
-            value={section.heading}
-            onChange={(e) => onUpdate({ heading: e.target.value })}
-            onClick={(e) => e.stopPropagation()}
-            className="bg-transparent text-sm font-medium focus:outline-none focus:border-b border-border w-full text-left"
-            placeholder="Section Heading"
-          />
+        <input
+          value={section.heading}
+          onChange={(e) => onUpdate({ heading: e.target.value })}
+          className="flex-1 min-w-0 bg-transparent text-sm font-medium focus:outline-none focus:border-b border-border text-left"
+          placeholder="Section Heading"
+          aria-label="Section heading"
+        />
+        <button type="button" onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} aria-label={isOpen ? "Collapse section" : "Expand section"}>
           {isOpen ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
         </button>
         <button onClick={onDelete} className="text-muted-foreground hover:text-destructive transition-colors" aria-label="Delete section">
@@ -87,7 +87,7 @@ function CustomSectionBlock({ section, onUpdate, onDelete }: { section: CvCustom
 }
 
 export function CustomSection() {
-  const sections = useCvBuilderStore((s) => s.draft?.data.customSections ?? []);
+  const sections = useCvBuilderStore((s) => s.draft?.data.customSections) ?? [];
   const updateData = useCvBuilderStore((s) => s.updateData);
 
   const update = (id: string, patch: Partial<CvCustomSection>) =>

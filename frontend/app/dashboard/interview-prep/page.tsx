@@ -480,7 +480,7 @@ function SessionSummary({
 
 // ─── Main page ────────────────────────────────────────────────────────────────
 export default function InterviewPrepPage() {
-  const { apiLanguage } = useLanguage();
+  const { locale: apiLanguage } = useLanguage();
   const isFr = apiLanguage === "fr";
 
   // Form state

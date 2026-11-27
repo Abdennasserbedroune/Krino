@@ -91,16 +91,23 @@ export function TemplateSection() {
 
       <div className="flex flex-col gap-3">
         {TEMPLATES.map((tpl) => (
-          <button
+          <div
             key={tpl.id}
-            onClick={() => updateDesign({ template: tpl.id })}
             className={cn(
-              "flex items-start gap-3 rounded-xl border p-3 text-left transition-all hover:border-seeker/60 hover:shadow-sm",
+              "relative flex items-start gap-3 rounded-xl border p-3 text-left transition-all hover:border-seeker/60 hover:shadow-sm",
               design.template === tpl.id
                 ? "border-seeker bg-seeker/5 shadow-[0_0_0_1px_rgba(59,130,246,0.3)]"
                 : "border-border bg-background"
             )}
           >
+            <button
+              type="button"
+              onClick={() => updateDesign({ template: tpl.id })}
+              aria-pressed={design.template === tpl.id}
+              aria-label={`${tpl.label} template`}
+              className="absolute inset-0 z-10 rounded-xl"
+            />
+
             {/* Mini preview */}
             <div
               className="shrink-0 w-20 h-28 rounded-md border border-border overflow-hidden bg-paper shadow-sm"
@@ -131,7 +138,7 @@ export function TemplateSection() {
                 </span>
               </div>
             </div>
-          </button>
+          </div>
         ))}
       </div>
     </div>

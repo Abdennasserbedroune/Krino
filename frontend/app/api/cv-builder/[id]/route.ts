@@ -6,18 +6,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-type Ctx = { params: { id: string } };
+type Ctx = { params: Promise<{ id: string }> };
 
 export async function GET(_req: NextRequest, { params }: Ctx) {
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return NextResponse.json({ detail: "Unauthorized" }, { status: 401 });
 
     const { data, error } = await supabase
       .from("cv_builder_drafts")
       .select("*")
-      .eq("id", params.id)
+      .eq("id", (await params).id)
       .eq("user_id", user.id)
       .eq("is_active", true)
       .single();

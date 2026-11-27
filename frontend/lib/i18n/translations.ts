@@ -482,7 +482,7 @@ export const translations = {
       chatSelectCv: "Sélectionner CV",
       chatAnalyzed: "Analysé",
       chatNotAnalyzed: "Non analysé",
-      assistantPowered: "Coach IA · Par Groq",
+      assistantPowered: "Coach IA",
       msgsLeft: "messages restants",
       freeLimitReached: "Limite gratuite atteinte",
       upgradePro: "Passer à PRO",
@@ -519,6 +519,17 @@ export const translations = {
       clearAll: "Tout effacer",
       selectedResumes: "CV sélectionnés",
       runAiMatching: "Lancer le Matching IA",
+      uploadFormats: "PDF, DOC ou DOCX",
+      uploadMax5: "5 fichiers maximum",
+      tipsTitle: "Conseils pour de meilleurs résultats",
+      tip1: "Ajoutez la description de poste complète pour des scores plus précis.",
+      tip2: "Importez des CV contenant du texte sélectionnable plutôt que des images scannées.",
+      tip3: "Comparez au maximum cinq candidats pour le même poste.",
+      matchResultsTitle: "Résultats du matching",
+      matchResultsSub: "Candidats classés par adéquation avec le poste.",
+      matchingFailed: "Le matching a échoué",
+      newSession: "Nouvelle session",
+      suggestedQuestions: "Questions d'entretien suggérées",
       matchingProgress: "Matching IA en cours. Cela peut prendre jusqu'à 30s...",
       whatHappensNext: "Que se passe-t-il ensuite",
       whatHappensSub: "Le backend compare chaque CV à votre offre, puis évalue et explique chaque profil.",
@@ -1031,7 +1042,7 @@ export const translations = {
       chatSelectCv: "Select CV",
       chatAnalyzed: "Analyzed",
       chatNotAnalyzed: "Not analyzed",
-      assistantPowered: "AI Career Assistant · Powered by Groq",
+      assistantPowered: "AI Career Assistant",
       msgsLeft: "messages left",
       freeLimitReached: "Free limit reached for this CV",
       upgradePro: "Upgrade to PRO",
@@ -1068,6 +1079,17 @@ export const translations = {
       clearAll: "Clear all",
       selectedResumes: "Selected resumes",
       runAiMatching: "Run AI Matching",
+      uploadFormats: "PDF, DOC or DOCX",
+      uploadMax5: "Up to 5 files",
+      tipsTitle: "Tips for better results",
+      tip1: "Include the full job description for more accurate scores.",
+      tip2: "Upload CVs with selectable text rather than scanned images.",
+      tip3: "Compare up to five candidates for the same role.",
+      matchResultsTitle: "Match results",
+      matchResultsSub: "Candidates ranked by fit for the role.",
+      matchingFailed: "Matching failed",
+      newSession: "New Session",
+      suggestedQuestions: "Suggested interview questions",
       matchingProgress: "AI matching in progress. This can take up to 30s...",
       whatHappensNext: "What happens next",
       whatHappensSub: "The backend compares each CV to your role, then scores and explains every profile.",
@@ -1102,4 +1124,11 @@ export const translations = {
   },
 } as const;
 
-export type TranslationKeys = typeof translations.fr;
+// Same shape as the French dictionary, with literal strings widened so every locale fits.
+type Widen<T> = T extends string
+  ? string
+  : T extends (...args: never[]) => unknown
+    ? T
+    : { readonly [K in keyof T]: Widen<T[K]> };
+
+export type TranslationKeys = Widen<typeof translations.fr>;

@@ -58,7 +58,7 @@ const SECTION_LABELS: Record<SectionKey, string> = {
 };
 
 function SectionNav() {
-  const sectionOrder            = useCvBuilderStore((s) => s.draft?.sectionOrder ?? []);
+  const sectionOrder            = useCvBuilderStore((s) => s.draft?.sectionOrder) ?? [];
   const activeSection           = useCvBuilderStore((s) => s.activeSection);
   const setActiveSection        = useCvBuilderStore((s) => s.setActiveSection);
   const toggleSectionVisibility = useCvBuilderStore((s) => s.toggleSectionVisibility);

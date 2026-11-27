@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import { Sparkles, Loader2 } from "lucide-react";
 import { useState } from "react";
+import { useCvBuilderStore } from "@/lib/cv-builder/store";
 
 // ─── Label + field wrapper ─────────────────────────────────────────────────────
 export function Field({
@@ -11,17 +12,19 @@ export function Field({
   children,
   className,
 }: {
-  label: string;
+  label?: string;
   required?: boolean;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
     <div className={cn("flex flex-col gap-1", className)}>
-      <label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
-        {label}
-        {required && <span className="text-destructive ml-0.5">*</span>}
-      </label>
+      {label && (
+        <label className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+          {label}
+          {required && <span className="text-destructive ml-0.5">*</span>}
+        </label>
+      )}
       {children}
     </div>
   );
@@ -295,7 +298,7 @@ function AiBtn({
 // Combines Field (label wrapper) + Input/Textarea in one component.
 // Props mirror HTMLInput/Textarea so sections can pass type, placeholder, rows, etc.
 export interface CvFieldProps {
-  label: string;
+  label?: string;
   value: string | undefined;
   onChange: (value: string) => void;
   type?: "text" | "email" | "tel" | "url" | "month" | "date" | "number" | "textarea" | "password";
@@ -320,18 +323,42 @@ export function CvField({
   rows = 3,
   className,
   aiEnabled,
-  aiContext: _aiContext,
+  aiContext,
   disabled,
 }: CvFieldProps) {
   const [aiLoading, setAiLoading] = useState(false);
 
-  // Placeholder AI handler — extend this when the AI suggest endpoint is ready
+  const [previous, setPrevious] = useState<string | null>(null);
+  const [aiError, setAiError] = useState("");
+
   const handleAiSuggest = aiEnabled
     ? async () => {
+        const text = (value ?? "").trim();
+        const { draft, activeSection } = useCvBuilderStore.getState();
+        if (!text) return setAiError("Write something first, then let AI improve it.");
         setAiLoading(true);
-        // TODO: call AI suggest API with aiContext
-        await new Promise((r) => setTimeout(r, 800));
-        setAiLoading(false);
+        setAiError("");
+        try {
+          const res = await fetch("/api/cv-builder/suggest", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              draftId: draft?.id,
+              section: activeSection,
+              field: aiContext ?? label ?? activeSection,
+              currentValue: text,
+              action: "improve",
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.variants?.[0]) throw new Error();
+          setPrevious(value ?? "");
+          onChange(data.variants[0]);
+        } catch {
+          setAiError("AI suggestion failed. Please try again.");
+        } finally {
+          setAiLoading(false);
+        }
       }
     : undefined;
 
@@ -357,6 +384,16 @@ export function CvField({
           onAiSuggest={handleAiSuggest}
           aiLoading={aiLoading}
         />
+      )}
+      {aiError && <p role="alert" className="text-xs text-destructive">{aiError}</p>}
+      {previous !== null && (
+        <button
+          type="button"
+          onClick={() => { onChange(previous); setPrevious(null); }}
+          className="self-start text-xs underline text-muted-foreground hover:text-foreground"
+        >
+          Undo AI change
+        </button>
       )}
     </Field>
   );

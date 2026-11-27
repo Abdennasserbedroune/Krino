@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import Groq from "groq-sdk";
+import { createCompletion, isAiConfigured } from "@/lib/ai/client";
 
 export const maxDuration = 60;
 
-const MODEL = "qwen/qwen3-32b";
 
 interface GenerateBody {
   job_title: string;
@@ -18,7 +17,7 @@ interface GenerateBody {
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return NextResponse.json({ detail: "Unauthorized" }, { status: 401 });
 
@@ -34,8 +33,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!process.env.GROQ_API_KEY) {
-      return NextResponse.json({ detail: "Groq API key not configured." }, { status: 500 });
+    if (!isAiConfigured()) {
+      return NextResponse.json({ detail: "AI service is not configured." }, { status: 500 });
     }
 
     const level = experience_level.trim().toLowerCase();
@@ -148,10 +147,7 @@ export async function POST(req: NextRequest) {
       isFr ? "Génère les 10 questions maintenant. Inclure de vrais extraits de code si nécessaire. Sortie en JSON uniquement." : "Generate the 10 questions now. Include real code snippets where required. Output only the JSON array.",
     ].filter(Boolean).join("\n");
 
-    const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-
-    const resp = await groq.chat.completions.create({
-      model:           MODEL,
+    const resp = await createCompletion({
       messages:        [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }],
       temperature:     0.3,
       response_format: { type: "json_object" },

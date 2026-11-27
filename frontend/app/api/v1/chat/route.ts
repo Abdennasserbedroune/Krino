@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import Groq from "groq-sdk";
+import { createCompletion, isAiConfigured, AiError } from "@/lib/ai/client";
 
 export const maxDuration = 60; // Allow enough time for LLM response
 
 export async function POST(req: NextRequest) {
     try {
-        const supabase = createClient();
+        const supabase = await createClient();
         const { data: { user }, error: authError } = await supabase.auth.getUser();
 
         if (authError || !user) {
@@ -37,8 +37,8 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ detail: "CV not found" }, { status: 404 });
         }
 
-        if (!process.env.GROQ_API_KEY) {
-            return NextResponse.json({ detail: "Groq API key is not configured" }, { status: 500 });
+        if (!isAiConfigured()) {
+            return NextResponse.json({ detail: "AI service is not configured" }, { status: 500 });
         }
 
         // Build CV Context String (Mirroring Python _build_cv_context)
@@ -93,13 +93,11 @@ ${history}
 
 Based on the CV information above and the conversation history, provide a helpful, specific response to the user's latest message. Reference their actual skills, experience, or education when relevant.`;
 
-        const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-        const chatCompletion = await groq.chat.completions.create({
+        const chatCompletion = await createCompletion({
             messages: [
                 { role: "system", content: systemPrompt },
                 { role: "user", content: userPrompt }
             ],
-            model: "llama-3.1-8b-instant",
             temperature: 0.7,
             max_tokens: 1000,
         });
@@ -114,6 +112,7 @@ Based on the CV information above and the conversation history, provide a helpfu
         return NextResponse.json({ reply: reply }, { status: 200 });
 
     } catch (error: any) {
+        if (error instanceof AiError) return NextResponse.json({ detail: error.message }, { status: 503 });
         console.error("Chat handler failed:", error);
         return NextResponse.json({ detail: "Internal Server Error" }, { status: 500 });
     }

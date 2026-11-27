@@ -43,7 +43,7 @@ function ProjectForm({ item, onChange, onDelete }: { item: CvProjectItem; onChan
         <span className="text-xs font-medium text-muted-foreground mb-1.5 block">Tech Stack</span>
         <div className="flex flex-wrap gap-1.5 mb-2">
           {item.techStack.map((t, i) => (
-            <Badge key={i} variant="outline" className="text-xs flex items-center gap-1">{t}<button onClick={() => removeTech(i)}><X className="h-2.5 w-2.5" /></button></Badge>
+            <Badge key={i} tone="subtle" className="text-xs flex items-center gap-1">{t}<button onClick={() => removeTech(i)}><X className="h-2.5 w-2.5" /></button></Badge>
           ))}
         </div>
         <div className="flex gap-2">
@@ -69,7 +69,7 @@ function ProjectForm({ item, onChange, onDelete }: { item: CvProjectItem; onChan
 }
 
 export function ProjectsSection() {
-  const items = useCvBuilderStore((s) => s.draft?.data.projects ?? []);
+  const items = useCvBuilderStore((s) => s.draft?.data.projects) ?? [];
   const updateData = useCvBuilderStore((s) => s.updateData);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -80,7 +80,7 @@ export function ProjectsSection() {
 
   return (
     <div className="flex flex-col gap-2">
-      <SectionHeader sectionKey="projects" />
+      <SectionHeader label="Projects" />
       <div className="px-4 pb-4 flex flex-col gap-2">
         <Button variant="outline" size="sm" onClick={add} className="self-start h-8"><Plus className="h-3.5 w-3.5 mr-1.5" /> Add Project</Button>
         {items.map((item) => (

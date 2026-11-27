@@ -70,7 +70,7 @@ export default function ChatPage() {
             try { setMessages(JSON.parse(stored) as ChatMessage[]); }
             catch { setMessages([{ role: "assistant", content: "Hello! I'm your AI career assistant. How can I help you?" }]); }
         } else {
-            setMessages([{ role: "assistant", content: "Hello! I'm your AI career assistant powered by Groq. I can help you prepare for interviews, improve your CV, or answer job-related questions. How can I assist you today?" }]);
+            setMessages([{ role: "assistant", content: "Hello! I'm your AI career assistant. I can help you prepare for interviews, improve your CV, or answer job-related questions. How can I assist you today?" }]);
         }
     }, [selectedCvId]);
 

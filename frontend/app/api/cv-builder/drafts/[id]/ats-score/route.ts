@@ -1,36 +1,35 @@
 /**
  * POST /api/cv-builder/drafts/:id/ats-score
- * Runs real ATS analysis on the draft using Groq.
+ * Runs real ATS analysis on the draft using the AI client.
  * Returns { score, breakdown } and persists ats_score on the row.
  */
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import Groq from "groq-sdk";
+import { createCompletion, isAiConfigured, AiError } from "@/lib/ai/client";
 
 export const maxDuration = 60;
 
-type Ctx = { params: { id: string } };
+type Ctx = { params: Promise<{ id: string }> };
 
 export async function POST(_req: NextRequest, { params }: Ctx) {
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return NextResponse.json({ detail: "Unauthorized" }, { status: 401 });
 
     const { data: draft, error: dbError } = await supabase
       .from("cv_builder_drafts")
       .select("*")
-      .eq("id", params.id)
+      .eq("id", (await params).id)
       .eq("user_id", user.id)
       .single();
 
     if (dbError || !draft) return NextResponse.json({ detail: "Draft not found" }, { status: 404 });
 
-    if (!process.env.GROQ_API_KEY) {
-      return NextResponse.json({ detail: "GROQ_API_KEY not configured" }, { status: 500 });
+    if (!isAiConfigured()) {
+      return NextResponse.json({ detail: "AI service is not configured" }, { status: 500 });
     }
 
-    const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
     const cvData = draft.data ?? {};
     const cvText = JSON.stringify(cvData, null, 2);
 
@@ -45,19 +44,18 @@ Criteria:
 - formatting: Clean structure, no tables/graphics that confuse ATS, section headers clear (0-15)
 Return JSON with keys: contact_info, summary, experience, education, skills, formatting, total (sum 0-100), tips (array of 3 specific improvement tips).`;
 
-    const completion = await groq.chat.completions.create({
+    const completion = await createCompletion({
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: `Score this CV:\n${cvText}` },
       ],
-      model: "llama-3.1-8b-instant",
       temperature: 0.1,
       response_format: { type: "json_object" },
       max_tokens: 1000,
     });
 
     const content = completion.choices[0]?.message?.content?.trim();
-    if (!content) throw new Error("Empty response from Groq");
+    if (!content) throw new Error("Empty response from the AI model");
 
     const result = JSON.parse(content);
     const score = Math.min(100, Math.max(0, result.total ?? 0));
@@ -66,7 +64,7 @@ Return JSON with keys: contact_info, summary, experience, education, skills, for
     await supabase
       .from("cv_builder_drafts")
       .update({ ats_score: score, updated_at: new Date().toISOString() })
-      .eq("id", params.id)
+      .eq("id", (await params).id)
       .eq("user_id", user.id);
 
     return NextResponse.json({
@@ -82,6 +80,7 @@ Return JSON with keys: contact_info, summary, experience, education, skills, for
       tips: result.tips ?? [],
     }, { status: 200 });
   } catch (err: any) {
+    if (err instanceof AiError) return NextResponse.json({ detail: err.message }, { status: 503 });
     console.error("[cv-builder/ats-score POST]", err);
     return NextResponse.json({ detail: "Internal Server Error" }, { status: 500 });
   }

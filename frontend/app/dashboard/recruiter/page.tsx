@@ -242,11 +242,11 @@ function ResultSkeleton() {
 }
 
 // ─── Section card — replaces rounded-3xl bg-card/80 everywhere ───────────────
-function SectionCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function SectionCard({ children, className = "", style }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
     return (
         <div
             className={`rounded-2xl border ${className}`}
-            style={{ borderColor: "var(--border)", background: "var(--surface)", boxShadow: "var(--shadow-soft)" }}
+            style={{ borderColor: "var(--border)", background: "var(--surface)", boxShadow: "var(--shadow-soft)", ...style }}
         >
             {children}
         </div>
@@ -634,7 +634,7 @@ function RecruiterMatchFlow({ accessToken, activeTab }: { accessToken: string | 
                     </SectionCard>
 
                     {/* Role summary panel */}
-                    <SectionCard className="p-6 md:p-8 space-y-4" style={{ borderStyle: "dashed" } as any}>
+                    <SectionCard className="p-6 md:p-8 space-y-4" style={{ borderStyle: "dashed" }}>
                         <h3 className="text-xl font-semibold" style={{ color: "var(--text-primary)" }}>{t.ext.roleSummaryTitle}</h3>
                         <p className="text-sm" style={{ color: "var(--text-body)" }}>{t.ext.roleSummarySub}</p>
                         <ul className="mt-3 space-y-2 text-sm" style={{ color: "var(--text-body)" }}>
@@ -720,13 +720,13 @@ function RecruiterMatchFlow({ accessToken, activeTab }: { accessToken: string | 
                                 className="inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold text-white transition disabled:opacity-50 disabled:cursor-not-allowed"
                                 style={{ background: "var(--recruiter)", boxShadow: "var(--shadow-cta)" }}>
                                 <Sparkles className="h-4 w-4" />
-                                {t.ext.runMatching}
+                                {t.ext.runAiMatching}
                             </button>
                         </div>
                     </SectionCard>
 
                     {/* Tips panel */}
-                    <SectionCard className="p-6 md:p-8 space-y-4" style={{ borderStyle: "dashed" } as any}>
+                    <SectionCard className="p-6 md:p-8 space-y-4" style={{ borderStyle: "dashed" }}>
                         <div className="flex items-center gap-2">
                             <Target className="h-5 w-5" style={{ color: "var(--recruiter)" }} />
                             <h3 className="text-xl font-semibold" style={{ color: "var(--text-primary)" }}>{t.ext.tipsTitle}</h3>

@@ -52,11 +52,11 @@ export function ItemCard({
           onClick={onToggle}
           className="flex-1 text-left min-w-0"
         >
-          <p className="text-sm font-medium text-foreground truncate">
+          <span className="block text-sm font-medium text-foreground truncate">
             {title || <span className="text-muted-foreground/50 italic">Untitled</span>}
-          </p>
+          </span>
           {subtitle && (
-            <p className="text-xs text-muted-foreground truncate">{subtitle}</p>
+            <span className="block text-xs text-muted-foreground truncate">{subtitle}</span>
           )}
         </button>
 

@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 
-const ALLOWED_NEXT_PATHS = [
-  '/dashboard/seeker',
-  '/dashboard/recruiter',
-  '/dashboard',
-]
+// Seekers live at /dashboard, recruiters at /dashboard/recruiter.
+// (There is no /dashboard/seeker route.)
+function homeFor(role: string): string {
+  return role === 'recruiter' ? '/dashboard/recruiter' : '/dashboard'
+}
 
+// Only same-origin dashboard paths: exactly /dashboard or /dashboard/...
 function isSafeNext(next: string | null): next is string {
   if (!next) return false
-  return ALLOWED_NEXT_PATHS.some(p => next.startsWith(p))
+  return next === '/dashboard' || next.startsWith('/dashboard/')
 }
 
 export async function GET(request: NextRequest) {
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest) {
       .maybeSingle()
 
     const role = profile?.role === 'recruiter' ? 'recruiter' : 'seeker'
-    const destination = isSafeNext(next) ? next : `/dashboard/${role}`
+    const destination = isSafeNext(next) ? next : homeFor(role)
     return NextResponse.redirect(`${origin}${destination}`)
   }
 
@@ -76,8 +77,13 @@ export async function GET(request: NextRequest) {
     if (existing) {
       finalRole = VALID_ROLES.includes(existing.role as Role) ? (existing.role as Role) : 'seeker'
     } else {
+      // OAuth: role comes from the pending cookie. Email sign-up confirmed via
+      // PKCE code: role was stored in user_metadata by /auth/register.
+      const metaRole = data.user.user_metadata?.role
       if (pendingRole && VALID_ROLES.includes(pendingRole as Role)) {
         finalRole = pendingRole as Role
+      } else if (VALID_ROLES.includes(metaRole as Role)) {
+        finalRole = metaRole as Role
       }
       await supabase.from('users').insert({
         id: data.user.id,
@@ -89,7 +95,7 @@ export async function GET(request: NextRequest) {
     }
 
     const response = NextResponse.redirect(
-      `${origin}/dashboard/${finalRole === 'recruiter' ? 'recruiter' : 'seeker'}`
+      `${origin}${homeFor(finalRole)}`
     )
     response.cookies.set('pending_oauth_role', '', {
       maxAge: 0, path: '/', httpOnly: true,

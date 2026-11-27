@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useCvBuilderStore } from "@/lib/cv-builder/store";
 import { cn } from "@/lib/utils";
 import { Globe, Lock, Copy, Check, ExternalLink } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
 
 export function ShareSection() {
   const draft = useCvBuilderStore((s) => s.draft);
@@ -82,11 +82,9 @@ export function ShareSection() {
                 ? <Check className="h-4 w-4 text-green-500" />
                 : <Copy className="h-4 w-4" />}
             </Button>
-            <Button variant="outline" size="sm" asChild className="h-9 w-9 p-0 shrink-0">
-              <a href={publicUrl} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="h-4 w-4" />
-              </a>
-            </Button>
+            <a href={publicUrl} target="_blank" rel="noopener noreferrer" aria-label="Open public resume" className={cn(buttonStyles("outline", "sm"), "h-9 w-9 p-0 shrink-0")}>
+              <ExternalLink className="h-4 w-4" />
+            </a>
           </div>
         </div>
       )}

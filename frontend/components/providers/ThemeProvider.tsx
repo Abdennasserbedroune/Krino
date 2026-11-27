@@ -42,7 +42,6 @@ interface ThemeProviderProps {
 export function ThemeProvider({ children, defaultTheme = "system" }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<ThemeMode>(defaultTheme);
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     // Read stored preference on mount
@@ -58,7 +57,6 @@ export function ThemeProvider({ children, defaultTheme = "system" }: ThemeProvid
     setThemeState(stored);
     setResolvedTheme(resolved);
     applyTheme(resolved);
-    setMounted(true);
 
     // Listen for system preference changes
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -85,11 +83,6 @@ export function ThemeProvider({ children, defaultTheme = "system" }: ThemeProvid
       localStorage.setItem("pathwise-theme", next);
     } catch (_) {}
   };
-
-  // Prevent flash: render nothing until mounted
-  if (!mounted) {
-    return <>{children}</>;
-  }
 
   return (
     <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme }}>

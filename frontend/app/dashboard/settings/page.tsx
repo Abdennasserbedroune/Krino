@@ -125,6 +125,7 @@ export default function SettingsPage() {
   const [bio,           setBio]           = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileSaved,  setProfileSaved]  = useState(false);
+  const [profileError, setProfileError] = useState('');
 
   const [notifJobMatch, setNotifJobMatch] = useState(true);
   const [notifAnalysis, setNotifAnalysis] = useState(false);
@@ -137,16 +138,24 @@ export default function SettingsPage() {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
-      const { data } = await supabase.from('profiles').select('full_name, bio').eq('id', user.id).single();
-      if (data) { setName(data.full_name ?? ''); setBio(data.bio ?? ''); }
+      const { data } = await supabase.from('users').select('full_name').eq('id', user.id).single();
+      setName(data?.full_name ?? '');
+      setBio(user.user_metadata?.bio ?? '');
     })();
   }, []);
 
   const saveProfile = async () => {
     setSavingProfile(true);
+    setProfileError('');
     const { data: { user } } = await supabase.auth.getUser();
-    if (user) await supabase.from('profiles').upsert({ id: user.id, full_name: name, bio, updated_at: new Date().toISOString() });
-    setSavingProfile(false); setProfileSaved(true);
+    // Bio has no database column, so it lives in the auth user's metadata.
+    const { error } = user
+      ? await supabase.from('users').update({ full_name: name }).eq('id', user.id)
+      : { error: new Error('Not signed in') };
+    const { error: metaError } = error ? { error } : await supabase.auth.updateUser({ data: { full_name: name, bio } });
+    setSavingProfile(false);
+    if (metaError) { setProfileError('Could not save your profile. Please try again.'); return; }
+    setProfileSaved(true);
     setTimeout(() => setProfileSaved(false), 2500);
   };
 
@@ -189,6 +198,7 @@ export default function SettingsPage() {
           {profileSaved ? <><Check style={{ width: 13, height: 13 }} /> Saved</> : 'Save Changes'}
         </Btn>
         {profileSaved && <span style={{ fontSize: 12, color: T.success, fontWeight: 500 }}>Profile updated ✓</span>}
+        {profileError && <span role="alert" style={{ fontSize: 12, color: '#DC2626', fontWeight: 500 }}>{profileError}</span>}
       </div>
 
       <Divider />
@@ -250,7 +260,7 @@ export default function SettingsPage() {
       <SectionTitle icon={<Shield style={iconProps} />} label="Security" />
       <Row label="Password" description="Change your account password."
         control={
-          <a href="/reset-password" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 500, color: T.primary, textDecoration: 'none' }}>
+          <a href="/auth/reset-password" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 500, color: T.primary, textDecoration: 'none' }}>
             Change password <ChevronRight style={{ width: 14, height: 14 }} />
           </a>
         }

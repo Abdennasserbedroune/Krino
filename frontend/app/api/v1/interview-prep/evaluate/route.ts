@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import Groq from "groq-sdk";
+import { createCompletion, isAiConfigured } from "@/lib/ai/client";
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
-const MODEL = "qwen/qwen3-32b";
 
 interface EvaluateBody {
   question:      string;
@@ -28,7 +27,7 @@ function isJunkAnswer(answer: string): boolean {
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient();
+    const supabase = await createClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) return NextResponse.json({ detail: "Unauthorized" }, { status: 401 });
 
@@ -66,8 +65,8 @@ export async function POST(req: NextRequest) {
       }, { status: 200 });
     }
 
-    if (!process.env.GROQ_API_KEY) {
-      return NextResponse.json({ detail: "Groq API key not configured." }, { status: 500 });
+    if (!isAiConfigured()) {
+      return NextResponse.json({ detail: "AI service is not configured." }, { status: 500 });
     }
 
     const langInstruction = isFr
@@ -126,10 +125,7 @@ export async function POST(req: NextRequest) {
       }`,
     ].join("\n");
 
-    const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-
-    const resp = await groq.chat.completions.create({
-      model:           MODEL,
+    const resp = await createCompletion({
       messages:        [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }],
       temperature:     0.1,
       response_format: { type: "json_object" },

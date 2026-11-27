@@ -41,7 +41,7 @@ function SkillGroupForm({
         {group.items.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-2">
             {group.items.map((skill, i) => (
-              <Badge key={i} variant="secondary" className="flex items-center gap-1 text-xs pr-1">
+              <Badge key={i} tone="subtle" className="flex items-center gap-1 text-xs pr-1">
                 {skill}
                 <button
                   onClick={() => removeSkill(i)}
@@ -70,7 +70,7 @@ function SkillGroupForm({
 }
 
 export function SkillsSection() {
-  const groups     = useCvBuilderStore((s) => s.draft?.data.skills ?? []);
+  const groups     = useCvBuilderStore((s) => s.draft?.data.skills) ?? [];
   const updateData = useCvBuilderStore((s) => s.updateData);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -85,7 +85,7 @@ export function SkillsSection() {
 
   return (
     <div className="flex flex-col gap-2">
-      <SectionHeader sectionKey="skills" />
+      <SectionHeader label="Skills" />
       <div className="px-3 pb-4 flex flex-col gap-2">
         <button onClick={add} className="self-start flex items-center gap-1.5 h-8 px-3 rounded-md text-xs font-medium border border-border hover:bg-muted transition-colors">
           <Plus className="h-3.5 w-3.5" /> Add Skill Group

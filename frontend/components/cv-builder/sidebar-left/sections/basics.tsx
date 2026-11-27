@@ -16,7 +16,7 @@ export function BasicsSection() {
 
   return (
     <div className="flex flex-col gap-4">
-      <SectionHeader sectionKey="basics" />
+      <SectionHeader label="Personal Info" />
 
       <div className="flex flex-col gap-3 px-4 pb-4">
         <CvField

@@ -27,7 +27,7 @@ function AwardForm({ item, onChange, onDelete }: { item: CvAwardItem; onChange: 
 }
 
 export function AwardsSection() {
-  const items = useCvBuilderStore((s) => s.draft?.data.awards ?? []);
+  const items = useCvBuilderStore((s) => s.draft?.data.awards) ?? [];
   const updateData = useCvBuilderStore((s) => s.updateData);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -38,7 +38,7 @@ export function AwardsSection() {
 
   return (
     <div className="flex flex-col gap-2">
-      <SectionHeader sectionKey="awards" />
+      <SectionHeader label="Awards" />
       <div className="px-4 pb-4 flex flex-col gap-2">
         <Button variant="outline" size="sm" onClick={add} className="self-start h-8"><Plus className="h-3.5 w-3.5 mr-1.5" /> Add Award</Button>
         {items.map((item) => (

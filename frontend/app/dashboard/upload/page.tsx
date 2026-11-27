@@ -34,7 +34,7 @@ export default function UploadPage() {
 
     useEffect(() => {
         if (!user) {
-            router.push("/auth/sign-in");
+            router.push("/auth/login");
             return;
         }
         void fetchCvs();

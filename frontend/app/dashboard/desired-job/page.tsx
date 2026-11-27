@@ -33,6 +33,7 @@ const EXPERIENCE_LEVELS = [
   { label: "Lead",   sub: "8+",      value: "8+ years" },
 ];
 const MAX_DESC = 5000;
+const MIN_DESC = 120; // matches the check in /api/v1/cv/match-to-job
 
 // ─ Design Tokens ─────────────────────────────────────────────────────────────────────────────────
 const HERO_BG   = "#0f172a";
@@ -438,7 +439,7 @@ export default function DesiredJobPage({ onSwitchToChat }: Props) {
     MINOR:     t.ext.severityMinor,
   };
 
-  const step1Done = !!(category && jobTitle.trim() && expLevel && description.trim().length >= 50);
+  const step1Done = !!(category && jobTitle.trim() && expLevel && description.trim().length >= MIN_DESC);
 
   useEffect(() => {
     if (!user || cvs.length > 0) return;
@@ -508,15 +509,15 @@ export default function DesiredJobPage({ onSwitchToChat }: Props) {
     finally { setDeleteId(null); }
   };
 
-  const canAnalyse = !!(category && jobTitle.trim() && expLevel && description.trim().length >= 50 && selectedCv && !analysing);
+  const canAnalyse = !!(category && jobTitle.trim() && expLevel && description.trim().length >= MIN_DESC && selectedCv && !analysing);
   const gateMsg    = !category                      ? t.ext.gateSelectCategory
                    : !jobTitle.trim()               ? t.ext.gateJobTitle
                    : !expLevel                      ? t.ext.gateExpLevel
-                   : description.trim().length < 50 ? t.ext.gateJobDesc
+                   : description.trim().length < MIN_DESC ? t.ext.gateJobDesc
                    : !selectedCv                    ? t.ext.gateSelectCv
                    : null;
-  const remaining  = 50 - description.trim().length;
-  const charHint   = description.trim().length < 50
+  const remaining  = MIN_DESC - description.trim().length;
+  const charHint   = description.trim().length < MIN_DESC
     ? `${remaining} ${t.ext.charCounterMore}`
     : description.trim().length < 300 ? t.ext.charCounterShort : t.ext.charCounterGood;
 
@@ -616,7 +617,7 @@ export default function DesiredJobPage({ onSwitchToChat }: Props) {
                 value={description} onChange={e => setDescription(e.target.value.slice(0, MAX_DESC))}
                 placeholder={t.careerMatch.jobDescriptionPlaceholder} />
               <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6 }}>
-                <span style={{ fontSize: 12, color: description.trim().length < 50 ? C_RED : MUTED }}>{charHint}</span>
+                <span style={{ fontSize: 12, color: description.trim().length < MIN_DESC ? C_RED : MUTED }}>{charHint}</span>
                 <span style={{ fontSize: 11, color: "rgba(107,114,128,0.4)" }}>{description.length.toLocaleString()} / {MAX_DESC.toLocaleString()}</span>
               </div>
             </div>

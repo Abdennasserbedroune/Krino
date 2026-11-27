@@ -79,7 +79,7 @@ function EducationForm({
 }
 
 export function EducationSection() {
-  const items      = useCvBuilderStore((s) => s.draft?.data.education ?? []);
+  const items      = useCvBuilderStore((s) => s.draft?.data.education) ?? [];
   const updateData = useCvBuilderStore((s) => s.updateData);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -94,7 +94,7 @@ export function EducationSection() {
 
   return (
     <div className="flex flex-col gap-2">
-      <SectionHeader sectionKey="education" />
+      <SectionHeader label="Education" />
       <div className="px-3 pb-4 flex flex-col gap-2">
         <button onClick={add} className="self-start flex items-center gap-1.5 h-8 px-3 rounded-md text-xs font-medium border border-border hover:bg-muted transition-colors">
           <Plus className="h-3.5 w-3.5" /> Add Education

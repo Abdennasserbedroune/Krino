@@ -33,7 +33,7 @@ export function Hero() {
 
             <div className="mt-10 flex flex-wrap gap-4">
               <Link
-                href="/auth/sign-up"
+                href="/auth/register"
                 className="group relative inline-flex items-center gap-2 overflow-hidden border-2 border-foreground bg-primary px-8 py-4 text-lg font-bold text-primary-foreground shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-transform hover:-translate-y-1 hover:translate-x-1 hover:shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] active:translate-x-0 active:translate-y-0 active:shadow-[0px_0px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)] dark:hover:shadow-[8px_8px_0px_0px_rgba(255,255,255,1)] dark:active:shadow-[0px_0px_0px_0px_rgba(255,255,255,1)]"
               >
                 <span className="relative z-10">Start Building</span>

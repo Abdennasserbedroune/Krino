@@ -66,8 +66,7 @@ function TemplateCard({ preset, selected, onSelect }: {
   onSelect: () => void;
 }) {
   return (
-    <button
-      onClick={onSelect}
+    <div
       className={cn(
         "relative flex flex-col rounded-xl border-2 overflow-hidden transition-all duration-200 text-left group w-full",
         selected
@@ -75,6 +74,13 @@ function TemplateCard({ preset, selected, onSelect }: {
           : "border-border hover:border-[#111827]/40 hover:shadow-md"
       )}
     >
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-pressed={selected}
+        aria-label={`${preset.name} template`}
+        className="absolute inset-0 z-20 rounded-[10px]"
+      />
       {preset.badge && (
         <span
           className="absolute top-2 right-2 z-10 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full"
@@ -99,7 +105,7 @@ function TemplateCard({ preset, selected, onSelect }: {
         <p className="text-sm font-semibold">{preset.name}</p>
         <p className="text-xs text-muted-foreground leading-snug mt-0.5">{preset.description}</p>
       </div>
-    </button>
+    </div>
   );
 }
 
@@ -120,8 +126,7 @@ function DraftRow({ draft, onOpen, onDelete }: {
     return `${Math.floor(hrs / 24)}d ago`;
   };
 
-  const handleDelete = async (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleDelete = async () => {
     if (!confirm("Delete this resume?")) return;
     setDeleting(true);
     try {
@@ -133,10 +138,15 @@ function DraftRow({ draft, onOpen, onDelete }: {
   };
 
   return (
-    <button
-      onClick={onOpen}
-      className="group flex items-center gap-3 w-full rounded-xl border border-border bg-card hover:border-[#111827]/30 hover:shadow-sm px-4 py-3 text-left transition-all"
+    <div
+      className="group relative flex items-center gap-3 w-full rounded-xl border border-border bg-card hover:border-[#111827]/30 hover:shadow-sm px-4 py-3 text-left transition-all"
     >
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`Open ${draft.title || "Untitled Resume"}`}
+        className="absolute inset-0 rounded-xl"
+      />
       <div className="w-9 h-9 rounded-lg bg-[#111827]/5 flex items-center justify-center shrink-0">
         <FileText className="h-4 w-4 text-[#111827]/60" />
       </div>
@@ -148,14 +158,15 @@ function DraftRow({ draft, onOpen, onDelete }: {
         </p>
       </div>
       <button
+        type="button"
         onClick={handleDelete}
         disabled={deleting}
-        className="opacity-0 group-hover:opacity-100 w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
+        className="relative z-10 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
         aria-label="Delete resume"
       >
         {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
       </button>
-    </button>
+    </div>
   );
 }
 
@@ -165,6 +176,7 @@ export default function CvBuilderIndexPage() {
   const initialize = useCvBuilderStore((s) => s.initialize);
   const [selectedPreset, setSelectedPreset] = useState<string>("modern");
   const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState("");
   const [drafts, setDrafts] = useState<DraftListItem[]>([]);
   const [draftsLoading, setDraftsLoading] = useState(true);
 
@@ -181,13 +193,14 @@ export default function CvBuilderIndexPage() {
     const preset = TEMPLATE_PRESETS.find((p) => p.id === selectedPreset);
     if (!preset || creating) return;
     setCreating(true);
+    setCreateError("");
     try {
       const id = newId();
       const draft = preset.draft();
       draft.id = id;
 
       // POST to backend first — so the editor page can load it from the API
-      await fetch("/api/cv-builder/drafts", {
+      const res = await fetch("/api/cv-builder/drafts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -199,18 +212,15 @@ export default function CvBuilderIndexPage() {
           section_order: draft.sectionOrder,
         }),
       });
+      if (!res.ok) throw new Error(`create failed (${res.status})`);
 
       // Pre-load into store so the editor page skips the fetch
       initialize(draft);
       router.push(`/dashboard/cv-builder/${id}`);
-    } catch {
-      // Even if the POST fails, pre-load into store so the editor can still open
-      const preset = TEMPLATE_PRESETS.find((p) => p.id === selectedPreset)!;
-      const id = newId();
-      const draft = preset.draft();
-      draft.id = id;
-      initialize(draft);
-      router.push(`/dashboard/cv-builder/${id}`);
+    } catch (err) {
+      console.error("[cv-builder] could not create resume:", err);
+      setCreateError("Could not create the resume. Check your connection and try again.");
+      setCreating(false);
     }
   };
 
@@ -249,6 +259,8 @@ export default function CvBuilderIndexPage() {
           )}
         </div>
       )}
+
+      {createError && <p role="alert" className="mb-4 text-sm text-destructive">{createError}</p>}
 
       {/* Template picker */}
       <div className="rounded-2xl border border-border bg-muted/40 p-6">

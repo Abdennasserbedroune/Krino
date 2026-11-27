@@ -31,7 +31,7 @@ function CertForm({ item, onChange, onDelete }: { item: CvCertificationItem; onC
 }
 
 export function CertificationsSection() {
-  const items = useCvBuilderStore((s) => s.draft?.data.certifications ?? []);
+  const items = useCvBuilderStore((s) => s.draft?.data.certifications) ?? [];
   const updateData = useCvBuilderStore((s) => s.updateData);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -42,7 +42,7 @@ export function CertificationsSection() {
 
   return (
     <div className="flex flex-col gap-2">
-      <SectionHeader sectionKey="certifications" />
+      <SectionHeader label="Certifications" />
       <div className="px-4 pb-4 flex flex-col gap-2">
         <Button variant="outline" size="sm" onClick={add} className="self-start h-8"><Plus className="h-3.5 w-3.5 mr-1.5" /> Add Certification</Button>
         {items.map((item) => (

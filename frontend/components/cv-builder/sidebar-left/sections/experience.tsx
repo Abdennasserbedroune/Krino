@@ -99,7 +99,7 @@ function ExperienceForm({
 }
 
 export function ExperienceSection() {
-  const items      = useCvBuilderStore((s) => s.draft?.data.experience ?? []);
+  const items      = useCvBuilderStore((s) => s.draft?.data.experience) ?? [];
   const updateData = useCvBuilderStore((s) => s.updateData);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -117,7 +117,7 @@ export function ExperienceSection() {
 
   return (
     <div className="flex flex-col gap-2">
-      <SectionHeader sectionKey="experience" />
+      <SectionHeader label="Experience" />
 
       <div className="px-3 pb-4 flex flex-col gap-2">
         <button

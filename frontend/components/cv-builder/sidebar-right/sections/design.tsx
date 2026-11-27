@@ -40,7 +40,7 @@ export function DesignSection() {
                   : "border-border"
               )}
             >
-              <div className="flex gap-1">
+              <span className="flex gap-1">
                 <span
                   className="w-4 h-4 rounded-full border border-black/10"
                   style={{ backgroundColor: p.primary }}
@@ -49,7 +49,7 @@ export function DesignSection() {
                   className="w-4 h-4 rounded-full border border-black/10"
                   style={{ backgroundColor: p.accent }}
                 />
-              </div>
+              </span>
               <span className="text-[10px] text-muted-foreground">{p.label}</span>
             </button>
           ))}

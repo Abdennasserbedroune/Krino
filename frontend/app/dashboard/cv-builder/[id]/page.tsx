@@ -32,16 +32,16 @@ export default function CvBuilderEditorPage() {
         const res = await fetch(`/api/cv-builder/${id}`);
         if (res.ok) {
           const data = await res.json();
-          // Map snake_case from backend to camelCase for the store
+          // /api/cv-builder/:id already returns camelCase (CvDraft shape)
           setDraft({
             id: data.id,
-            userId: data.user_id ?? "",
+            userId: data.userId ?? "",
             title: data.title ?? "My Resume",
             data: data.data ?? EMPTY_DRAFT_DATA,
             design: data.design ?? DEFAULT_DESIGN,
-            sectionOrder: data.section_order ?? DEFAULT_SECTION_ORDER,
-            createdAt: data.created_at ?? new Date().toISOString(),
-            updatedAt: data.updated_at ?? new Date().toISOString(),
+            sectionOrder: data.sectionOrder ?? DEFAULT_SECTION_ORDER,
+            createdAt: data.createdAt ?? new Date().toISOString(),
+            updatedAt: data.updatedAt ?? new Date().toISOString(),
           });
           return;
         }

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import Groq from "groq-sdk";
+import { createCompletion } from "@/lib/ai/client";
 
 export const maxDuration = 60; // 60s limit on Vercel Hobby
 
@@ -91,7 +91,7 @@ function computeDomainMatchScore(domain: string, rawText: string): number {
     return Math.max(30, Math.min(95, Math.floor(ratio * 100)));
 }
 
-function computeSkillsOverlapScore(jobSkillsText: string, cvSkills: any): number {
+function computeSkillsOverlapScore(jobSkillsText: string, cvSkills: any, rawText: string): number {
     const jobText = (jobSkillsText || "").toLowerCase();
     if (!jobText) return 60;
 
@@ -120,7 +120,15 @@ function computeSkillsOverlapScore(jobSkillsText: string, cvSkills: any): number
     }
 
     const cvSet = new Set(cvTokens.filter(Boolean));
-    if (jobTokens.size === 0 || cvSet.size === 0) return 50;
+    // No parsed skills: look for each requested skill in the CV text instead.
+    if (cvSet.size === 0) {
+        const text = rawText.toLowerCase();
+        for (const token of jobTokens) {
+            const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            if (new RegExp(`(^|[^a-z0-9])${escaped}($|[^a-z0-9])`).test(text)) cvSet.add(token);
+        }
+    }
+    if (jobTokens.size === 0) return 50;
 
     let intersectionCount = 0;
     for (const jobToken of jobTokens) {
@@ -143,7 +151,7 @@ function combineScores(domainScore: number, experienceScore: number, skillsScore
 
 export async function POST(req: NextRequest) {
     try {
-        const supabase = createClient();
+        const supabase = await createClient();
         const { data: { user }, error: authError } = await supabase.auth.getUser();
 
         if (authError || !user) {
@@ -187,8 +195,7 @@ export async function POST(req: NextRequest) {
         if (job.skills_text) parts.push(`Key skills: ${job.skills_text}`);
         const jobSummary = parts.join(" | ");
 
-        const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-        const results = [];
+        const results: any[] = [];
 
         // We run these matches in parallel
         await Promise.all(cvs.map(async (cv) => {
@@ -201,7 +208,7 @@ export async function POST(req: NextRequest) {
             const candidateYears = parseYearsExperience(rawText);
             const experienceScore = computeExperienceScore(candidateYears, job.experience_range || "");
             const domainScore = computeDomainMatchScore(job.domain || "", rawText);
-            const skillsScore = computeSkillsOverlapScore(job.skills_text || "", structured.skills || {});
+            const skillsScore = computeSkillsOverlapScore(job.skills_text || "", structured.skills || {}, rawText);
 
             const cvQualityScore = parseInt(analysis.score || cv.score || 0, 10);
 
@@ -228,8 +235,7 @@ overall_reason: short paragraph (2-3 sentences) summarising fit or mismatch.
 strengths: list of bullet strings describing why the profile fits.
 risks: list of bullet strings describing gaps or reasons it may not fit.`;
 
-                const response = await groq.chat.completions.create({
-                    model: "llama-3.1-8b-instant",
+                const response = await createCompletion({
                     messages: [
                         { role: "system", content: systemPrompt },
                         { role: "user", content: userPrompt }
@@ -244,7 +250,7 @@ risks: list of bullet strings describing gaps or reasons it may not fit.`;
                     reasonsDict = JSON.parse(content);
                 }
             } catch (error) {
-                console.error("Groq match failed:", error);
+                console.error("AI match failed:", error);
             }
 
             results.push({

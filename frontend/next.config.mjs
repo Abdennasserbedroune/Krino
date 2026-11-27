@@ -1,16 +1,30 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   reactStrictMode: false,
   serverExternalPackages: ['pdf-parse', 'mammoth'],
   images: {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [],
+  },
+  // Legacy auth URLs → canonical pages (/auth/login, /auth/register).
+  // Query strings (e.g. ?next=) are forwarded automatically.
+  async redirects() {
+    return [
+      { source: '/signin',       destination: '/auth/login',    permanent: true },
+      { source: '/login',        destination: '/auth/login',    permanent: true },
+      { source: '/auth/signin',  destination: '/auth/login',    permanent: true },
+      { source: '/auth/sign-in', destination: '/auth/login',    permanent: true },
+      { source: '/signup',       destination: '/auth/register', permanent: true },
+      { source: '/register',     destination: '/auth/register', permanent: true },
+      { source: '/auth/sign-up', destination: '/auth/register', permanent: true },
+      { source: '/sign-in', destination: '/auth/login', permanent: false },
+      { source: '/auth', destination: '/auth/login', permanent: false },
+      { source: '/sign-up', destination: '/auth/register', permanent: false },
+      { source: '/auth/signup', destination: '/auth/register', permanent: false },
+      { source: '/forgot-password', destination: '/auth/forgot-password', permanent: false },
+      { source: '/reset-password', destination: '/auth/reset-password', permanent: false },
+      { source: '/onboarding/role', destination: '/dashboard',  permanent: false },
+    ];
   },
   async headers() {
     const backendUrl =
@@ -35,7 +49,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: https:",
-              `connect-src 'self' blob: wss: https://*.supabase.co https://api.openai.com https://api.groq.com ${backendOrigin}`,
+              `connect-src 'self' blob: wss: https://*.supabase.co ${backendOrigin}`,
               "media-src 'self' blob:",
               "frame-ancestors 'none'",
               "base-uri 'self'",
@@ -43,7 +57,7 @@ const nextConfig = {
             ].join('; '),
           },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=(), payment=()' },
-          { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
+          { key: 'Cache-Control', value: 'private, no-cache' },
         ],
       },
       {
