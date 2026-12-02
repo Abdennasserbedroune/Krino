@@ -10,17 +10,17 @@ import {
 
 const SPRING = { type: 'spring' as const, stiffness: 320, damping: 28 };
 
-// ─ Ember Studio design tokens ────────────────────────────────────────────────
+// ─ Design tokens (CSS variable driven) ────────────────────────────────────
 const E = {
-  bg:       '#FAFAF9',
-  surface:  '#F5F5F4',
-  raised:   '#E7E5E4',
-  border:   '#D6D3D1',
-  text:     '#1C1917',
-  muted:    '#57534E',
-  neutral:  '#78716C',
-  primary:  '#C2410C',
-  primaryH: '#9A3412',
+  bg:       'var(--background)',
+  surface:  'var(--surface)',
+  raised:   'var(--surface-tinted)',
+  border:   'var(--border-strong)',
+  text:     'var(--text-primary)',
+  muted:    'var(--text-body)',
+  neutral:  'var(--text-faint)',
+  primary:  'var(--nav-active-bg)',
+  primaryFg:'var(--nav-active-text)',
   accent:   '#F59E0B',
   success:  '#16A34A',
   warning:  '#D97706',
@@ -29,13 +29,13 @@ const E = {
 
 // Stage config — each stage has a left-stripe color (card identity)
 const STAGES = [
-  { key: 'saved',            label: 'Saved',            stripe: '#A8A29E', chip: { bg: '#F5F5F4', text: '#78716C', border: '#D6D3D1' } },
-  { key: 'applied',          label: 'Applied',          stripe: '#3B82F6', chip: { bg: '#EFF6FF', text: '#1D4ED8', border: '#BFDBFE' } },
-  { key: 'recruiter_screen', label: 'Recruiter',        stripe: '#F59E0B', chip: { bg: '#FFFBEB', text: '#92400E', border: '#FDE68A' } },
-  { key: 'interview',        label: 'Interview',        stripe: '#8B5CF6', chip: { bg: '#F5F3FF', text: '#6D28D9', border: '#DDD6FE' } },
-  { key: 'offer',            label: 'Offer',            stripe: '#16A34A', chip: { bg: '#F0FDF4', text: '#15803D', border: '#BBF7D0' } },
-  { key: 'rejected',         label: 'Rejected',         stripe: '#DC2626', chip: { bg: '#FEF2F2', text: '#B91C1C', border: '#FECACA' } },
-  { key: 'archived',         label: 'Archived',         stripe: '#D6D3D1', chip: { bg: '#F5F5F4', text: '#A8A29E', border: '#E7E5E4' } },
+  { key: 'saved',            label: 'Saved',            stripe: '#78716C', chip: { bg: 'rgba(120,113,108,0.12)', text: '#78716C', border: 'rgba(120,113,108,0.28)' } },
+  { key: 'applied',          label: 'Applied',          stripe: '#3B82F6', chip: { bg: 'rgba(59,130,246,0.12)',  text: '#3B82F6', border: 'rgba(59,130,246,0.28)'  } },
+  { key: 'recruiter_screen', label: 'Recruiter',        stripe: '#F59E0B', chip: { bg: 'rgba(245,158,11,0.12)',  text: '#D97706', border: 'rgba(245,158,11,0.28)'  } },
+  { key: 'interview',        label: 'Interview',        stripe: '#8B5CF6', chip: { bg: 'rgba(139,92,246,0.12)',  text: '#8B5CF6', border: 'rgba(139,92,246,0.28)'  } },
+  { key: 'offer',            label: 'Offer',            stripe: '#16A34A', chip: { bg: 'rgba(22,163,74,0.12)',   text: '#16A34A', border: 'rgba(22,163,74,0.28)'   } },
+  { key: 'rejected',         label: 'Rejected',         stripe: '#DC2626', chip: { bg: 'rgba(220,38,38,0.12)',   text: '#EF4444', border: 'rgba(220,38,38,0.28)'   } },
+  { key: 'archived',         label: 'Archived',         stripe: '#9CA3AF', chip: { bg: 'rgba(156,163,175,0.12)', text: '#9CA3AF', border: 'rgba(156,163,175,0.28)' } },
 ] as const;
 
 type Stage = typeof STAGES[number]['key'];
@@ -75,7 +75,7 @@ function Input({ value, onChange, placeholder, type = 'text' }: { value: string;
       style={{
         width: '100%', boxSizing: 'border-box',
         border: `1px solid ${E.border}`, borderRadius: 8,
-        background: E.surface, padding: '10px 14px',
+        background: 'var(--input-bg)', padding: '10px 14px',
         fontSize: 14, color: E.text, fontFamily: 'inherit', outline: 'none',
       }}
     />
@@ -92,7 +92,7 @@ function Textarea({ value, onChange, placeholder, rows = 3 }: { value: string; o
       style={{
         width: '100%', boxSizing: 'border-box',
         border: `1px solid ${E.border}`, borderRadius: 8,
-        background: E.surface, padding: '10px 14px',
+        background: 'var(--input-bg)', padding: '10px 14px',
         fontSize: 14, color: E.text, fontFamily: 'inherit', outline: 'none',
         resize: 'vertical',
       }}
@@ -104,7 +104,7 @@ function PrimaryBtn({ onClick, disabled, children }: { onClick: () => void; disa
   return (
     <button onClick={onClick} disabled={disabled} style={{
       display: 'inline-flex', alignItems: 'center', gap: 6,
-      background: disabled ? E.raised : E.primary, color: '#fff',
+      background: disabled ? E.raised : E.primary, color: disabled ? E.neutral : E.primaryFg,
       border: 'none', borderRadius: 8, padding: '10px 20px',
       fontSize: 13, fontWeight: 600, cursor: disabled ? 'not-allowed' : 'pointer',
       fontFamily: 'inherit', transition: 'all 150ms ease',
@@ -219,16 +219,16 @@ export default function TrackerPage() {
 
   // ─ Render ───────────────────────────────────────────────────────────
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', fontFamily: 'Inter, sans-serif', background: E.bg, overflow: 'hidden' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', fontFamily: 'var(--font-sans)', background: E.surface, borderRadius: 20, border: `1px solid ${E.border}`, overflow: 'hidden', boxShadow: 'var(--shadow-card)' }}>
 
       {/* ── Top bar ── */}
       <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '0 20px', height: 56, borderBottom: `1px solid ${E.border}`,
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10,
+        padding: '10px 20px', minHeight: 56, borderBottom: `1px solid ${E.border}`,
         background: E.surface, flexShrink: 0,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <Briefcase style={{ width: 18, height: 18, color: E.primary }} />
+          <Briefcase style={{ width: 18, height: 18, color: 'var(--seeker)' }} />
           <span style={{ fontSize: 15, fontWeight: 600, color: E.text, letterSpacing: '-0.02em' }}>Job Tracker</span>
           <span style={{ fontSize: 12, color: E.neutral, background: E.raised, padding: '2px 8px', borderRadius: 4 }}>
             {apps.length} application{apps.length !== 1 ? 's' : ''}
@@ -243,7 +243,7 @@ export default function TrackerPage() {
                 padding: '7px 14px', border: 'none', cursor: 'pointer',
                 fontSize: 12, fontWeight: 500, fontFamily: 'inherit',
                 background: view === v ? E.primary : 'transparent',
-                color: view === v ? '#fff' : E.muted,
+                color: view === v ? E.primaryFg : E.muted,
                 transition: 'all 150ms ease',
               }}>
                 {v === 'kanban' ? <LayoutGrid style={{ width: 13, height: 13 }} /> : <List style={{ width: 13, height: 13 }} />}
@@ -253,7 +253,7 @@ export default function TrackerPage() {
           </div>
           <button onClick={() => setModal(m => ({ ...m, open: true }))} style={{
             display: 'inline-flex', alignItems: 'center', gap: 6,
-            background: E.primary, color: '#fff', border: 'none', borderRadius: 8,
+            background: E.primary, color: E.primaryFg, border: 'none', borderRadius: 8,
             padding: '8px 16px', fontSize: 13, fontWeight: 600, cursor: 'pointer',
             fontFamily: 'inherit', transition: 'background 150ms ease',
           }}>
@@ -263,17 +263,17 @@ export default function TrackerPage() {
       </div>
 
       {/* ── Stage summary strip ── */}
-      <div style={{ display: 'flex', borderBottom: `1px solid ${E.border}`, flexShrink: 0, background: E.surface }}>
+      <div style={{ display: 'flex', overflowX: 'auto', borderBottom: `1px solid ${E.border}`, flexShrink: 0, background: E.surface }}>
         {STAGES.map(s => {
           const count = byStage(s.key as Stage).length;
           return (
             <div key={s.key} style={{
-              flex: 1, padding: '8px 12px',
+              flex: '1 0 110px', padding: '8px 12px',
               borderRight: `1px solid ${E.border}`,
               borderLeft: `3px solid ${s.stripe}`,
             }}>
               <div style={{ fontSize: 10, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: E.neutral }}>{s.label}</div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: count > 0 ? E.text : E.border, marginTop: 2 }}>{count}</div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: count > 0 ? E.text : E.neutral, marginTop: 2 }}>{count}</div>
             </div>
           );
         })}
@@ -424,7 +424,7 @@ export default function TrackerPage() {
             onClick={e => e.target === e.currentTarget && setModal(m => ({ ...m, open: false }))}
           >
             <motion.div initial={{ opacity: 0, y: 16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8 }} transition={SPRING}
-              style={{ background: '#fff', borderRadius: 16, border: `1px solid ${E.border}`, boxShadow: '0 24px 48px rgba(28,25,23,0.12)', width: '100%', maxWidth: 460, padding: 28 }}
+              style={{ background: 'var(--surface-elevated)', borderRadius: 16, border: `1px solid ${E.border}`, boxShadow: 'var(--shadow-card)', width: '100%', maxWidth: 460, padding: 28 }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
                 <div>
@@ -487,7 +487,7 @@ export default function TrackerPage() {
             onClick={e => e.target === e.currentTarget && setDetail(d => ({ ...d, open: false }))}
           >
             <motion.aside initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={SPRING}
-              style={{ width: '100%', maxWidth: 380, background: '#fff', borderLeft: `1px solid ${E.border}`, display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}
+              style={{ width: '100%', maxWidth: 380, background: 'var(--surface-elevated)', borderLeft: `1px solid ${E.border}`, display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}
             >
               {/* Sheet header */}
               <div style={{ padding: '20px 20px 16px', borderBottom: `1px solid ${E.border}`, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexShrink: 0 }}>

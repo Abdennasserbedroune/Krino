@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 
 type Role = 'seeker' | 'recruiter';
 const VALID_ROLES: Role[] = ['seeker', 'recruiter'];
@@ -172,19 +173,19 @@ function RegisterForm() {
 
   if (success) {
     return (
-      <div style={{ minHeight: '100dvh', background: '#F7F3EF', fontFamily: "'Inter', sans-serif", display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 24, position: 'relative' }}>
-        <div aria-hidden style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0, background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,237,213,0.55) 0%, transparent 70%)' }}/>
-        <style>{`*, *::before, *::after { box-sizing: border-box; }`}</style>
-        <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 440, padding: 1, borderRadius: 32, background: 'linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(17,24,39,0.07) 100%)' }}>
-          <div style={{ borderRadius: 31, background: '#FFFFFF', padding: '48px 36px', boxShadow: '0 0 0 1px rgba(0,0,0,0.06), 0 12px 40px rgba(0,0,0,0.08)', textAlign: 'center' }}>
-            <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'rgba(34,197,94,0.10)', border: '1px solid rgba(34,197,94,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
+      <div style={{ minHeight: '100dvh', background: 'var(--background)', color: 'var(--text-primary)', fontFamily: 'var(--font-sans)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 24, position: 'relative' }}>
+        <div aria-hidden className="bg-grid" style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0 }}/>
+        <div style={{ position: 'fixed', top: 16, right: 20, zIndex: 20 }}><ThemeToggle variant="icon" /></div>
+        <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 440, padding: 1, borderRadius: 32, background: 'var(--card-shell-gradient)' }}>
+          <div style={{ borderRadius: 31, background: 'var(--card-inner-bg)', padding: '48px 36px', boxShadow: 'var(--shadow-card)', textAlign: 'center' }}>
+            <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.28)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
               <IconCheck color="#22c55e"/>
             </div>
-            <h2 style={{ margin: '0 0 10px', fontSize: 22, fontWeight: 600, color: '#111827', letterSpacing: '-0.02em' }}>Check your inbox</h2>
-            <p style={{ margin: '0 0 28px', fontSize: 14, color: '#6B7280', lineHeight: 1.7 }}>
-              We sent a confirmation link to <strong style={{ color: '#111827' }}>{email}</strong>.<br/>Click it to activate your account.
+            <h2 style={{ margin: '0 0 10px', fontSize: 22, fontWeight: 600, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>Check your inbox</h2>
+            <p style={{ margin: '0 0 28px', fontSize: 14, color: 'var(--text-body)', lineHeight: 1.7 }}>
+              We sent a confirmation link to <strong style={{ color: 'var(--text-primary)' }}>{email}</strong>.<br/>Click it to activate your account.
             </p>
-            <Link href="/auth/login" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '11px 24px', borderRadius: 9999, background: '#111827', color: '#fff', fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
+            <Link href="/auth/login" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '11px 24px', borderRadius: 9999, background: 'var(--nav-active-bg)', color: 'var(--nav-active-text)', fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
               Back to Sign in
             </Link>
           </div>
@@ -194,79 +195,78 @@ function RegisterForm() {
   }
 
   return (
-    <div style={{ minHeight: '100dvh', background: '#F7F3EF', fontFamily: "'Inter', sans-serif", display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px', position: 'relative', overflowX: 'hidden' }}>
-      <div aria-hidden style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0, background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,237,213,0.55) 0%, transparent 70%)' }}/>
-      <div aria-hidden style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0, backgroundImage: 'linear-gradient(to right, rgba(17,24,39,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,24,39,0.04) 1px, transparent 1px)', backgroundSize: '48px 48px' }}/>
-
+    <div style={{ minHeight: '100dvh', background: 'var(--background)', color: 'var(--text-primary)', fontFamily: 'var(--font-sans)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px', position: 'relative', overflowX: 'hidden' }}>
+      <div aria-hidden className="bg-grid" style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0 }}/>
+      <div style={{ position: 'fixed', top: 16, right: 20, zIndex: 20 }}><ThemeToggle variant="icon" /></div>
       <style>{`
         *, *::before, *::after { box-sizing: border-box; }
-        .pw-input { height: 44px; width: 100%; padding: 0 14px; border-radius: 12px; border: 1.5px solid rgba(17,24,39,0.14); background: rgba(17,24,39,0.02); font-size: 14px; font-family: 'Inter', sans-serif; color: #111827; outline: none; transition: border-color 150ms ease, background 150ms ease; }
-        .pw-input::placeholder { color: #9CA3AF; }
-        .pw-input-seeker:focus    { border-color: #3b82f6; background: rgba(59,130,246,0.04); }
-        .pw-input-recruiter:focus { border-color: #f97316; background: rgba(249,115,22,0.04); }
-        .pw-submit-btn { margin-top: 6px; height: 48px; width: 100%; border-radius: 9999px; color: #fff; font-size: 15px; font-weight: 500; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 150ms ease, transform 150ms ease, background 300ms ease; font-family: 'Inter', sans-serif; }
+        .pw-input { height: 44px; width: 100%; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--input-border); background: var(--input-bg); font-size: 14px; font-family: inherit; color: var(--input-text); outline: none; transition: border-color 150ms ease, background 150ms ease; }
+        .pw-input::placeholder { color: var(--input-placeholder); }
+        .pw-input-seeker:focus    { border-color: #3b82f6; background: var(--seeker-soft); }
+        .pw-input-recruiter:focus { border-color: #f97316; background: var(--recruiter-soft); }
+        .pw-submit-btn { margin-top: 6px; height: 48px; width: 100%; border-radius: 9999px; color: #fff; font-size: 15px; font-weight: 500; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 150ms ease, transform 150ms ease, background 300ms ease; font-family: inherit; }
         .pw-submit-btn:not(:disabled):hover { transform: translateY(-1px); }
         .pw-submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-        .pw-google-btn { width: 100%; height: 44px; border-radius: 9999px; border: 1.5px solid rgba(17,24,39,0.14); background: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; font-weight: 500; color: #374151; cursor: pointer; transition: border-color 150ms, transform 150ms; font-family: 'Inter', sans-serif; }
-        .pw-google-btn:not(:disabled):hover { border-color: rgba(17,24,39,0.32); transform: translateY(-1px); }
+        .pw-google-btn { width: 100%; height: 44px; border-radius: 9999px; border: 1.5px solid var(--border-strong); background: var(--surface-elevated); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; font-weight: 500; color: var(--text-primary); cursor: pointer; transition: border-color 150ms, transform 150ms; font-family: inherit; }
+        .pw-google-btn:not(:disabled):hover { border-color: var(--text-body); transform: translateY(-1px); }
         .pw-google-btn:disabled { opacity: 0.6; cursor: not-allowed; }
       `}</style>
 
       <div style={{ position: 'relative', zIndex: 1, marginBottom: 32 }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
           <Image src="/logo.png" alt="Krino" width={44} height={44} priority style={{ objectFit: 'contain' }} />
-          <span style={{ fontSize: 18, fontWeight: 700, color: '#111827', letterSpacing: '-0.02em' }}>Krino</span>
+          <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>Krino</span>
         </Link>
       </div>
 
       <div style={{ position: 'relative', zIndex: 1, marginBottom: 24, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-        <p style={{ margin: 0, fontSize: 13, color: '#6B7280' }}>I am signing up as a\u2026</p>
-        <div ref={pillRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', background: 'rgba(255,255,255,0.82)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', border: '1px solid rgba(17,24,39,0.10)', borderRadius: 9999, padding: 4, boxShadow: '0 1px 4px rgba(17,24,39,0.06)' }} role="group">
+        <p style={{ margin: 0, fontSize: 13, color: 'var(--text-body)' }}>I am signing up as a…</p>
+        <div ref={pillRef} style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', background: 'var(--surface-glass)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', border: '1px solid var(--border-strong)', borderRadius: 9999, padding: 4, boxShadow: 'var(--shadow-soft)' }} role="group">
           <div aria-hidden style={{ position: 'absolute', top: 4, height: 'calc(100% - 8px)', borderRadius: 9999, background: accent.color, left: indicator.left, width: indicator.width, transition: 'left 300ms cubic-bezier(0.4,0,0.2,1), width 300ms cubic-bezier(0.4,0,0.2,1), background 300ms ease', zIndex: 0, boxShadow: `0 2px 8px ${accent.color}44` }}/>
-          <button ref={seekerRef} onClick={() => setRole('seeker')} style={{ position: 'relative', zIndex: 1, padding: '8px 20px', borderRadius: 9999, fontSize: 13, fontWeight: 500, color: role === 'seeker' ? '#fff' : '#6B7280', background: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 200ms ease', whiteSpace: 'nowrap', fontFamily: "'Inter', sans-serif" }}>Job Hunter</button>
-          <button ref={recruiterRef} onClick={() => setRole('recruiter')} style={{ position: 'relative', zIndex: 1, padding: '8px 20px', borderRadius: 9999, fontSize: 13, fontWeight: 500, color: role === 'recruiter' ? '#fff' : '#6B7280', background: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 200ms ease', whiteSpace: 'nowrap', fontFamily: "'Inter', sans-serif" }}>HR Teams</button>
+          <button ref={seekerRef} onClick={() => setRole('seeker')} style={{ position: 'relative', zIndex: 1, padding: '8px 20px', borderRadius: 9999, fontSize: 13, fontWeight: 500, color: role === 'seeker' ? '#fff' : 'var(--text-body)', background: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 200ms ease', whiteSpace: 'nowrap', fontFamily: 'inherit' }}>Job Hunter</button>
+          <button ref={recruiterRef} onClick={() => setRole('recruiter')} style={{ position: 'relative', zIndex: 1, padding: '8px 20px', borderRadius: 9999, fontSize: 13, fontWeight: 500, color: role === 'recruiter' ? '#fff' : 'var(--text-body)', background: 'transparent', border: 'none', cursor: 'pointer', transition: 'color 200ms ease', whiteSpace: 'nowrap', fontFamily: 'inherit' }}>HR Teams</button>
         </div>
       </div>
 
-      <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 440, padding: 1, borderRadius: 32, background: role === 'seeker' ? 'linear-gradient(135deg, rgba(59,130,246,0.18) 0%, rgba(255,255,255,0.92) 60%, rgba(17,24,39,0.07) 100%)' : 'linear-gradient(135deg, rgba(249,115,22,0.18) 0%, rgba(255,255,255,0.92) 60%, rgba(17,24,39,0.07) 100%)', transition: 'background 300ms ease' }}>
-        <div style={{ borderRadius: 31, background: '#FFFFFF', boxShadow: '0 0 0 1px rgba(0,0,0,0.06), 0 24px 24px -12px rgba(0,0,0,0.06)', padding: '36px 36px 32px', overflow: 'hidden', position: 'relative' }}>
+      <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 440, padding: 1, borderRadius: 32, background: 'var(--card-shell-gradient)', transition: 'background 300ms ease' }}>
+        <div style={{ borderRadius: 31, background: 'var(--card-inner-bg)', boxShadow: 'var(--shadow-card)', padding: '36px 36px 32px', overflow: 'hidden', position: 'relative' }}>
           <div aria-hidden style={{ position: 'absolute', top: '-30%', right: '-10%', width: 220, height: 220, borderRadius: '50%', background: `radial-gradient(circle, ${accent.color}14 0%, transparent 70%)`, pointerEvents: 'none', transition: 'background 300ms ease' }}/>
 
           <div style={{ marginBottom: 24 }}>
-            <h1 style={{ margin: '0 0 6px', fontSize: 24, fontWeight: 600, color: '#111827', letterSpacing: '-0.02em' }}>Create your account</h1>
-            <p style={{ margin: 0, fontSize: 14, color: '#6B7280', lineHeight: 1.6 }}>
+            <h1 style={{ margin: '0 0 6px', fontSize: 24, fontWeight: 600, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>Create your account</h1>
+            <p style={{ margin: 0, fontSize: 14, color: 'var(--text-body)', lineHeight: 1.6 }}>
               {role === 'seeker' ? 'Start optimising your resume and tracking jobs.' : 'Start screening candidates and building your pipeline.'}
             </p>
           </div>
 
           <button className="pw-google-btn" onClick={handleGoogleSignUp} disabled={googleLoading}>
             <IconGoogle/>
-            {googleLoading ? 'Redirecting\u2026' : 'Continue with Google'}
+            {googleLoading ? 'Redirecting…' : 'Continue with Google'}
           </button>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '20px 0' }}>
-            <div style={{ flex: 1, height: 1, background: 'rgba(17,24,39,0.08)' }}/>
-            <span style={{ fontSize: 12, color: '#9CA3AF' }}>or with email</span>
-            <div style={{ flex: 1, height: 1, background: 'rgba(17,24,39,0.08)' }}/>
+            <div style={{ flex: 1, height: 1, background: 'var(--border)' }}/>
+            <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>or with email</span>
+            <div style={{ flex: 1, height: 1, background: 'var(--border)' }}/>
           </div>
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              <label htmlFor="reg-name" style={{ fontSize: 13, fontWeight: 500, color: '#374151' }}>Full name</label>
+              <label htmlFor="reg-name" style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>Full name</label>
               <input id="reg-name" type="text" required placeholder="Your full name" value={name} onChange={e => setName(e.target.value)} className={`pw-input pw-input-${role}`} autoComplete="name"/>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              <label htmlFor="reg-email" style={{ fontSize: 13, fontWeight: 500, color: '#374151' }}>Email</label>
+              <label htmlFor="reg-email" style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>Email</label>
               <input id="reg-email" type="email" required placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} className={`pw-input pw-input-${role}`} autoComplete="email"/>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              <label htmlFor="reg-password" style={{ fontSize: 13, fontWeight: 500, color: '#374151' }}>Password</label>
+              <label htmlFor="reg-password" style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>Password</label>
               <input id="reg-password" type="password" required placeholder="e.g. MyPass1@" value={password} onChange={e => setPassword(e.target.value)} className={`pw-input pw-input-${role}`} autoComplete="new-password"/>
               <PasswordHint password={password}/>
             </div>
 
             {error && (
-              <div role="alert" style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.20)', fontSize: 13, color: '#dc2626', lineHeight: 1.5, wordBreak: 'break-word' }}>
+              <div role="alert" style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(239,68,68,0.10)', border: '1px solid rgba(239,68,68,0.25)', fontSize: 13, color: '#ef4444', lineHeight: 1.5, wordBreak: 'break-word' }}>
                 {error}
               </div>
             )}
@@ -274,26 +274,26 @@ function RegisterForm() {
             <button type="submit" disabled={loading} className="pw-submit-btn"
               style={{ background: loading ? `${accent.color}88` : accent.color, boxShadow: `rgba(0,0,0,0.25) 0px 8px 20px -6px` }}
             >
-              {loading ? 'Creating account\u2026' : (role === 'seeker' ? 'Start as Job Hunter' : 'Start as HR Teams')}
+              {loading ? 'Creating account…' : (role === 'seeker' ? 'Start as Job Hunter' : 'Start as HR Teams')}
               {!loading && <IconArrowRight/>}
             </button>
           </form>
 
           <div style={{ marginTop: 24, display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ flex: 1, height: 1, background: 'rgba(17,24,39,0.08)' }}/>
-            <span style={{ fontSize: 12, color: '#9CA3AF' }}>Already have an account?</span>
-            <div style={{ flex: 1, height: 1, background: 'rgba(17,24,39,0.08)' }}/>
+            <div style={{ flex: 1, height: 1, background: 'var(--border)' }}/>
+            <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>Already have an account?</span>
+            <div style={{ flex: 1, height: 1, background: 'var(--border)' }}/>
           </div>
           <Link href="/auth/login"
-            style={{ marginTop: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, borderRadius: 9999, border: '1.5px solid rgba(17,24,39,0.14)', color: '#374151', fontSize: 14, fontWeight: 500, textDecoration: 'none' }}
+            style={{ marginTop: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 44, borderRadius: 9999, border: '1.5px solid var(--border-strong)', color: 'var(--text-primary)', fontSize: 14, fontWeight: 500, textDecoration: 'none' }}
           >Sign in instead</Link>
         </div>
       </div>
 
-      <p style={{ position: 'relative', zIndex: 1, marginTop: 24, fontSize: 12, color: '#9CA3AF', textAlign: 'center' }}>
+      <p style={{ position: 'relative', zIndex: 1, marginTop: 24, fontSize: 12, color: 'var(--text-faint)', textAlign: 'center' }}>
         By signing up you agree to our{' '}
-        <Link href="#" style={{ color: '#6B7280', textDecoration: 'none' }}>Terms</Link>{' '}and{' '}
-        <Link href="#" style={{ color: '#6B7280', textDecoration: 'none' }}>Privacy Policy</Link>.
+        <Link href="#" style={{ color: 'var(--text-body)', textDecoration: 'none' }}>Terms</Link>{' '}and{' '}
+        <Link href="#" style={{ color: 'var(--text-body)', textDecoration: 'none' }}>Privacy Policy</Link>.
       </p>
     </div>
   );
@@ -301,7 +301,7 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div style={{ minHeight: '100dvh', background: '#F7F3EF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", fontSize: 14, color: '#9CA3AF' }}>Loading\u2026</div>}>
+    <Suspense fallback={<div style={{ minHeight: '100dvh', background: 'var(--background)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sans)', fontSize: 14, color: 'var(--text-faint)' }}>Loading…</div>}>
       <RegisterForm/>
     </Suspense>
   );

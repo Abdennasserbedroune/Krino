@@ -63,6 +63,13 @@ export default function RootLayout({ children }: RootLayoutProps) {
       suppressHydrationWarning
       className={`${plusJakarta.variable} ${fraunces.variable}`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('pathwise-theme');var d=t==='dark'||((!t||t==='system')&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="bg-background font-sans text-foreground antialiased selection:bg-primary selection:text-primary-foreground">
         <ThemeProvider defaultTheme="system">
           <LanguageProvider>

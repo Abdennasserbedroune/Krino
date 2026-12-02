@@ -42,20 +42,22 @@ function timeAgo(dateStr: string) {
   return `${Math.floor(days / 30)}mo ago`;
 }
 
-// ─── Design tokens (FlowOps Surgical Precision) ──────────────────────────────
+// ─── Design tokens (CSS variable driven) ──────────────────────────────
 const T = {
-  bg:       '#F3F4F6',          // page background
-  surface:  '#FFFFFF',          // card / panel surface
-  glass:    'rgba(255,255,255,0.72)',
-  primary:  '#111827',          // CTA dark
-  accent:   '#FFEDD5',          // warm peach accent
-  text:     '#111827',
-  muted:    '#6B7280',
-  border:   'rgba(17,24,39,0.08)',
+  bg:       'var(--background)',
+  surface:  'var(--surface)',
+  glass:    'var(--surface-glass)',
+  primary:  'var(--nav-active-bg)',
+  primaryFg:'var(--nav-active-text)',
+  accent:   'var(--seeker-soft)',
+  accentFg: 'var(--seeker)',
+  text:     'var(--text-primary)',
+  muted:    'var(--text-body)',
+  border:   'var(--border-strong)',
   radius:   { card: 28, inner: 20, pill: 9999, tag: 8 },
   shadow: {
-    card: 'rgba(0,0,0,0) 0px 0px 0px 0px, rgba(0,0,0,0) 0px 0px 0px 0px, rgba(0,0,0,0.06) 0px 0px 0px 1px, rgba(0,0,0,0.06) 0px 1px 1px -0.5px, rgba(0,0,0,0.06) 0px 3px 3px -1.5px, rgba(0,0,0,0.06) 0px 6px 6px -3px, rgba(0,0,0,0.06) 0px 12px 12px -6px, rgba(0,0,0,0.06) 0px 24px 24px -12px',
-    pill: 'rgba(0,0,0,0.4) 0px 12px 24px -6px, rgba(255,255,255,0.15) 0px 1px 1px 0px inset, rgba(0,0,0,0.5) 0px -2px 3px 0px inset, rgba(0,0,0,0.10) 0px 0px 0px 1px',
+    card: 'var(--shadow-card)',
+    pill: 'var(--shadow-soft)',
   },
 };
 
@@ -151,7 +153,7 @@ export default function JobsPage() {
   // ─── Empty / upload CTA ──────────────────────────────────────────────────
   const EmptyState = ({ icon, title, sub }: { icon: React.ReactNode; title: string; sub?: string }) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: '56px 24px', textAlign: 'center' }}>
-      <div style={{ width: 56, height: 56, borderRadius: 18, background: 'rgba(17,24,39,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</div>
+      <div style={{ width: 56, height: 56, borderRadius: 18, background: 'var(--surface-tinted)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</div>
       <div style={{ fontSize: 15, fontWeight: 600, color: T.text }}>{title}</div>
       {sub && <div style={{ fontSize: 13, color: T.muted, maxWidth: 280 }}>{sub}</div>}
     </div>
@@ -166,8 +168,8 @@ export default function JobsPage() {
         display: 'flex', flexDirection: 'column', gap: 14,
         transition: 'transform 200ms ease, box-shadow 200ms ease',
       }}
-      onMouseEnter={e => { const el = e.currentTarget as HTMLElement; el.style.transform = 'translateY(-2px)'; el.style.boxShadow = 'rgba(0,0,0,0.1) 0px 20px 40px -8px, rgba(0,0,0,0.06) 0px 0px 0px 1px'; }}
-      onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.transform = ''; el.style.boxShadow = T.shadow.card; }}
+      onMouseEnter={e => { const el = e.currentTarget as HTMLElement; el.style.transform = 'translateY(-2px)'; }}
+      onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.transform = ''; }}
     >
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
@@ -177,7 +179,7 @@ export default function JobsPage() {
             onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
         ) : (
           <div style={{ width: 44, height: 44, borderRadius: 14, background: T.accent, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <Briefcase style={{ width: 20, height: 20, color: T.text }} />
+            <Briefcase style={{ width: 20, height: 20, color: T.accentFg }} />
           </div>
         )}
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -195,20 +197,20 @@ export default function JobsPage() {
           <Clock style={{ width: 12, height: 12 }} />{timeAgo(job.publication_date)}
         </span>
         {job.job_type && (
-          <span style={{ padding: '2px 10px', borderRadius: T.radius.pill, fontSize: 11, fontWeight: 600, background: T.accent, color: T.text }}>{job.job_type}</span>
+          <span style={{ padding: '2px 10px', borderRadius: T.radius.pill, fontSize: 11, fontWeight: 600, background: T.accent, color: T.accentFg }}>{job.job_type}</span>
         )}
         {job.salary && (
-          <span style={{ padding: '2px 10px', borderRadius: T.radius.pill, fontSize: 11, fontWeight: 600, background: 'rgba(22,163,74,0.1)', color: '#15803D' }}>{job.salary}</span>
+          <span style={{ padding: '2px 10px', borderRadius: T.radius.pill, fontSize: 11, fontWeight: 600, background: 'rgba(22,163,74,0.12)', color: '#22c55e' }}>{job.salary}</span>
         )}
       </div>
 
       {/* Tags */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
         {job.category && (
-          <span style={{ padding: '3px 10px', borderRadius: T.radius.tag, fontSize: 11, fontWeight: 500, background: 'rgba(17,24,39,0.06)', color: T.muted }}>{job.category}</span>
+          <span style={{ padding: '3px 10px', borderRadius: T.radius.tag, fontSize: 11, fontWeight: 500, background: 'var(--surface-tinted)', color: T.muted }}>{job.category}</span>
         )}
         {(job.tags || []).slice(0, 4).map(tag => (
-          <span key={tag} style={{ padding: '3px 10px', borderRadius: T.radius.tag, fontSize: 11, fontWeight: 500, background: 'rgba(17,24,39,0.04)', color: T.muted, border: `1px solid ${T.border}` }}>{tag}</span>
+          <span key={tag} style={{ padding: '3px 10px', borderRadius: T.radius.tag, fontSize: 11, fontWeight: 500, background: 'var(--surface-tinted)', color: T.muted, border: `1px solid ${T.border}` }}>{tag}</span>
         ))}
       </div>
 
@@ -217,7 +219,7 @@ export default function JobsPage() {
         style={{
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
           padding: '11px 0', borderRadius: T.radius.pill,
-          background: T.primary, color: '#fff',
+          background: T.primary, color: T.primaryFg,
           fontSize: 13, fontWeight: 500, letterSpacing: '0.35px',
           textDecoration: 'none', boxShadow: T.shadow.pill,
           transition: 'opacity 150ms ease',
@@ -232,29 +234,26 @@ export default function JobsPage() {
 
   // ─── Render ───────────────────────────────────────────────────────────────
   return (
-    <div style={{ display: 'flex', gap: 24, height: '100%', fontFamily: 'Inter, sans-serif', alignItems: 'flex-start' }}>
+    <div className="page-sidebar-layout" style={{ height: '100%', fontFamily: 'var(--font-sans)' }}>
 
       {/* ── LEFT PANEL (controls) ── */}
-      <div style={{
-        width: 300, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 16,
-        position: 'sticky', top: 0,
-      }}>
+      <div className="sidebar-panel" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 
         {/* Title card */}
-        <div style={{
-          background: T.primary, borderRadius: T.radius.card, padding: '24px 22px',
+        <div className="bg-[#111827] dark:bg-[#131620] border border-white/10" style={{
+          borderRadius: T.radius.card, padding: '24px 22px',
           boxShadow: T.shadow.pill, position: 'relative', overflow: 'hidden',
         }}>
           <div aria-hidden style={{
             position: 'absolute', top: -24, right: -24, width: 100, height: 100,
-            borderRadius: '50%', background: 'rgba(255,237,213,0.18)',
+            borderRadius: '50%', background: 'rgba(59,130,246,0.18)',
           }} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-            <Briefcase style={{ width: 18, height: 18, color: '#FFEDD5' }} />
-            <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)' }}>Job Seeker</span>
+            <Briefcase style={{ width: 18, height: 18, color: '#93c5fd' }} />
+            <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)' }}>Job Seeker</span>
           </div>
           <div style={{ fontSize: 22, fontWeight: 600, color: '#fff', letterSpacing: '-0.025em', lineHeight: 1.2 }}>Remote Jobs</div>
-          <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.55)', marginTop: 6, lineHeight: 1.5 }}>Matched to your CV automatically.</div>
+          <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.65)', marginTop: 6, lineHeight: 1.5 }}>Matched to your CV automatically.</div>
         </div>
 
         {/* CV selector card */}
@@ -276,7 +275,7 @@ export default function JobsPage() {
                 onChange={e => setSelectedCvId(e.target.value ? Number(e.target.value) : null)}
                 style={{
                   width: '100%', border: `1px solid ${T.border}`, borderRadius: T.radius.inner,
-                  background: 'rgba(17,24,39,0.03)', padding: '10px 14px',
+                  background: 'var(--input-bg)', padding: '10px 14px',
                   fontSize: 13, color: T.text, fontFamily: 'inherit', outline: 'none',
                 }}
               >
@@ -289,7 +288,7 @@ export default function JobsPage() {
                 </div>
               )}
               {!inferring && detectedRole && (
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 10, padding: '4px 12px', borderRadius: T.radius.pill, background: T.accent, color: T.text, fontSize: 11, fontWeight: 600 }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 10, padding: '4px 12px', borderRadius: T.radius.pill, background: T.accent, color: T.accentFg, fontSize: 11, fontWeight: 600 }}>
                   <Sparkles style={{ width: 11, height: 11 }} /> {detectedRole}
                 </div>
               )}
@@ -311,7 +310,7 @@ export default function JobsPage() {
                 style={{
                   width: '100%', boxSizing: 'border-box',
                   border: `1px solid ${T.border}`, borderRadius: T.radius.pill,
-                  background: 'rgba(17,24,39,0.03)', padding: '10px 14px 10px 36px',
+                  background: 'var(--input-bg)', padding: '10px 14px 10px 36px',
                   fontSize: 13, color: T.text, fontFamily: 'inherit', outline: 'none',
                 }}
               />
@@ -319,7 +318,7 @@ export default function JobsPage() {
             <button onClick={handleSearch} disabled={loading || !input.trim()}
               style={{
                 padding: '11px 0', borderRadius: T.radius.pill, border: 'none',
-                background: T.primary, color: '#fff', fontSize: 13, fontWeight: 500,
+                background: T.primary, color: T.primaryFg, fontSize: 13, fontWeight: 500,
                 letterSpacing: '0.35px', cursor: loading || !input.trim() ? 'not-allowed' : 'pointer',
                 opacity: loading || !input.trim() ? 0.45 : 1,
                 fontFamily: 'inherit', boxShadow: T.shadow.pill, transition: 'opacity 150ms ease',
@@ -339,8 +338,8 @@ export default function JobsPage() {
                       style={{
                         display: 'inline-flex', alignItems: 'center', gap: 4,
                         padding: '4px 12px', borderRadius: T.radius.pill, border: 'none',
-                        background: active ? T.primary : 'rgba(17,24,39,0.06)',
-                        color: active ? '#fff' : T.muted,
+                        background: active ? T.primary : 'var(--surface-tinted)',
+                        color: active ? T.primaryFg : T.muted,
                         fontSize: 12, fontWeight: 500, cursor: 'pointer',
                         fontFamily: 'inherit', transition: 'all 150ms ease',
                         boxShadow: active ? T.shadow.pill : 'none',
@@ -366,7 +365,7 @@ export default function JobsPage() {
       </div>
 
       {/* ── RIGHT PANEL (results) ── */}
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div className="main-panel" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 
         {/* Status bar */}
         {searched && !loading && !error && jobs.length > 0 && (

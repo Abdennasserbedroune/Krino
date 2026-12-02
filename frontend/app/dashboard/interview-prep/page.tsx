@@ -47,18 +47,18 @@ function difficultyMeta(d: string) {
 
 function typeMeta(t: string) {
   const map: Record<string, { bg: string; color: string }> = {
-    Coding:               { bg: "#EDE9FE", color: "#5B21B6" },
-    "System Design":      { bg: "#DBEAFE", color: "#1D4ED8" },
-    Technical:            { bg: "#E0F2FE", color: "#0369A1" },
-    Behavioral:           { bg: "#FCE7F3", color: "#9D174D" },
-    "Case Study":         { bg: "#F0FDF4", color: "#15803D" },
-    Technique:            { bg: "#E0F2FE", color: "#0369A1" },
-    "Conception Système": { bg: "#DBEAFE", color: "#1D4ED8" },
-    Comportemental:       { bg: "#FCE7F3", color: "#9D174D" },
-    "Étude de cas":       { bg: "#F0FDF4", color: "#15803D" },
-    Codage:               { bg: "#EDE9FE", color: "#5B21B6" },
+    Coding:               { bg: "rgba(139,92,246,0.14)", color: "#8B5CF6" },
+    "System Design":      { bg: "rgba(59,130,246,0.14)", color: "#3B82F6" },
+    Technical:            { bg: "rgba(14,165,233,0.14)", color: "#0EA5E9" },
+    Behavioral:           { bg: "rgba(236,72,153,0.14)", color: "#EC4899" },
+    "Case Study":         { bg: "rgba(34,197,94,0.14)",  color: "#22C55E" },
+    Technique:            { bg: "rgba(14,165,233,0.14)", color: "#0EA5E9" },
+    "Conception Système": { bg: "rgba(59,130,246,0.14)", color: "#3B82F6" },
+    Comportemental:       { bg: "rgba(236,72,153,0.14)", color: "#EC4899" },
+    "Étude de cas":       { bg: "rgba(34,197,94,0.14)",  color: "#22C55E" },
+    Codage:               { bg: "rgba(139,92,246,0.14)", color: "#8B5CF6" },
   };
-  return map[t] ?? { bg: "#F3F4F6", color: "#374151" };
+  return map[t] ?? { bg: "var(--surface-tinted)", color: "var(--text-body)" };
 }
 
 function scoreColor(s: number) {
@@ -119,18 +119,18 @@ function exportToTxt(
 }
 
 // ─── Phase 1 — Setup form ────────────────────────────────────────────────────
-const CARD_SHADOW = "0 0 0 1px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06)";
+const CARD_SHADOW = "var(--shadow-card)";
 const INPUT_STYLE: React.CSSProperties = {
   width: "100%", padding: "10px 14px",
-  border: "1px solid rgba(17,24,39,0.12)", borderRadius: 10,
-  fontSize: 13, color: "#111827", background: "#fff",
+  border: "1px solid var(--input-border)", borderRadius: 10,
+  fontSize: 13, color: "var(--input-text)", background: "var(--input-bg)",
   outline: "none", boxSizing: "border-box",
-  fontFamily: "'Inter', sans-serif",
+  fontFamily: "inherit",
   transition: "border-color 150ms ease, box-shadow 150ms ease",
 };
 const LABEL_STYLE: React.CSSProperties = {
   display: "block", fontSize: 11, fontWeight: 600,
-  color: "#6B7280", marginBottom: 5,
+  color: "var(--text-body)", marginBottom: 5,
   letterSpacing: "0.06em", textTransform: "uppercase",
 };
 
@@ -146,11 +146,11 @@ function FormField({
         placeholder={placeholder}
         style={INPUT_STYLE}
         onFocus={e => {
-          e.currentTarget.style.borderColor = "rgba(17,24,39,0.35)";
-          e.currentTarget.style.boxShadow   = "0 0 0 3px rgba(17,24,39,0.06)";
+          e.currentTarget.style.borderColor = "var(--input-focus-border)";
+          e.currentTarget.style.boxShadow   = "var(--input-focus-shadow)";
         }}
         onBlur={e => {
-          e.currentTarget.style.borderColor = "rgba(17,24,39,0.12)";
+          e.currentTarget.style.borderColor = "var(--input-border)";
           e.currentTarget.style.boxShadow   = "none";
         }}
       />
@@ -184,25 +184,25 @@ function GeneratingCard({ elapsed, isFr }: { elapsed: number; isFr: boolean }) {
       <div style={{
         width: 52, height: 52, margin: "0 auto 28px",
         borderRadius: "50%",
-        border: "3px solid #E5E7EB",
-        borderTopColor: "#111827",
+        border: "3px solid var(--progress-track)",
+        borderTopColor: "var(--text-primary)",
         animation: "ipspin 0.8s linear infinite",
       }} />
       <style>{`@keyframes ipspin { to { transform: rotate(360deg); } }`}</style>
-      <p style={{ fontSize: 16, fontWeight: 600, color: "#111827", margin: "0 0 8px", letterSpacing: "-0.01em" }}>
+      <p style={{ fontSize: 16, fontWeight: 600, color: "var(--text-primary)", margin: "0 0 8px", letterSpacing: "-0.01em" }}>
         {STEPS[step]}
       </p>
-      <p style={{ fontSize: 13, color: "#9CA3AF", margin: "0 0 32px" }}>
+      <p style={{ fontSize: 13, color: "var(--text-faint)", margin: "0 0 32px" }}>
         {isFr ? "Les grands modèles prennent 15–40 s." : "Large models take 15–40 s. Hang tight."}
       </p>
       {/* Progress track */}
-      <div style={{ maxWidth: 320, margin: "0 auto 10px", height: 4, background: "#F3F4F6", borderRadius: 99, overflow: "hidden" }}>
+      <div style={{ maxWidth: 320, margin: "0 auto 10px", height: 4, background: "var(--progress-track)", borderRadius: 99, overflow: "hidden" }}>
         <div style={{
-          height: "100%", background: "#111827", borderRadius: 99,
+          height: "100%", background: "var(--text-primary)", borderRadius: 99,
           width: `${pct}%`, transition: "width 1s linear",
         }} />
       </div>
-      <p style={{ fontSize: 12, color: "#D1D5DB" }}>
+      <p style={{ fontSize: 12, color: "var(--text-faint)" }}>
         {formatElapsed(elapsed)} {isFr ? "écoulé" : "elapsed"}
       </p>
     </div>
@@ -217,7 +217,7 @@ function ScoreRing({ score, size = 56 }: { score: number; size?: number }) {
   const col  = scoreColor(score);
   return (
     <svg width={size} height={size} style={{ transform: "rotate(-90deg)", flexShrink: 0 }}>
-      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#F3F4F6" strokeWidth={5} />
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--progress-track)" strokeWidth={5} />
       <circle
         cx={size/2} cy={size/2} r={r} fill="none"
         stroke={col} strokeWidth={5}
@@ -250,22 +250,17 @@ function NavItem({
   return (
     <button
       onClick={onClick}
+      className={active ? "" : "hover:bg-[var(--nav-hover-bg)]"}
       style={{
         width: "100%", textAlign: "left",
         padding: "10px 14px",
         borderRadius: 10,
-        border: active ? "1px solid rgba(17,24,39,0.18)" : "1px solid transparent",
-        background: active ? "#fff" : "transparent",
+        border: active ? "1px solid var(--border-strong)" : "1px solid transparent",
+        background: active ? "var(--surface)" : "transparent",
         boxShadow: active ? CARD_SHADOW : "none",
         cursor: "pointer",
         transition: "all 150ms ease",
         display: "flex", alignItems: "center", gap: 10,
-      }}
-      onMouseEnter={e => {
-        if (!active) (e.currentTarget as HTMLElement).style.background = "rgba(255,255,255,0.6)";
-      }}
-      onMouseLeave={e => {
-        if (!active) (e.currentTarget as HTMLElement).style.background = "transparent";
       }}
     >
       {/* Number / state indicator */}
@@ -275,13 +270,13 @@ function NavItem({
         fontSize: 11, fontWeight: 700,
         background: status === "done"
           ? scoreColor(score!)
-          : active ? "#111827" : "#E5E7EB",
-        color: status === "done" || active ? "#fff" : "#9CA3AF",
+          : active ? "var(--nav-active-bg)" : "var(--progress-track)",
+        color: status === "done" ? "#fff" : active ? "var(--nav-active-text)" : "var(--text-faint)",
         transition: "all 200ms ease",
       }}>
         {status === "evaluating" ? (
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="9" stroke="#fff" strokeWidth="2.5"
+            <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2.5"
               strokeDasharray="40 20" style={{ animation: "ipspin 0.8s linear infinite" }} />
           </svg>
         ) : status === "done" ? (
@@ -295,7 +290,7 @@ function NavItem({
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{
           fontSize: 12, fontWeight: active ? 600 : 400,
-          color: active ? "#111827" : "#6B7280",
+          color: active ? "var(--text-primary)" : "var(--text-body)",
           margin: 0, lineHeight: 1.4,
           overflow: "hidden", textOverflow: "ellipsis",
           display: "-webkit-box", WebkitLineClamp: 2,
@@ -320,43 +315,43 @@ function FeedbackBlock({
     <div style={{
       marginTop: 20,
       borderRadius: 14,
-      border: "1px solid rgba(17,24,39,0.07)",
-      background: "linear-gradient(135deg, #FAFAFA 0%, #F3F4F6 100%)",
+      border: "1px solid var(--border)",
+      background: "var(--surface-tinted)",
       overflow: "hidden",
     }}>
       {/* Header bar */}
       <div style={{
         padding: "16px 20px",
-        borderBottom: "1px solid rgba(17,24,39,0.06)",
+        borderBottom: "1px solid var(--border)",
         display: "flex", alignItems: "center", gap: 14,
-        background: "rgba(255,255,255,0.7)",
+        background: "var(--surface)",
       }}>
         <ScoreRing score={ev.score} size={52} />
         <div>
           <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: col }}>{ev.verdict}</p>
-          <p style={{ margin: "2px 0 0", fontSize: 12, color: "#9CA3AF" }}>
+          <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--text-faint)" }}>
             {isFr ? "Résultat IA" : "AI Evaluation"}
           </p>
         </div>
         {/* Score bar */}
         <div style={{ flex: 1 }}>
-          <div style={{ height: 5, background: "#E5E7EB", borderRadius: 99, overflow: "hidden" }}>
+          <div style={{ height: 5, background: "var(--progress-track)", borderRadius: 99, overflow: "hidden" }}>
             <div style={{
               height: "100%", width: `${ev.score}%`,
               background: col, borderRadius: 99,
               transition: "width 0.8s ease",
             }} />
           </div>
-          <p style={{ margin: "5px 0 0", fontSize: 11, color: "#9CA3AF" }}>{ev.score}/100</p>
+          <p style={{ margin: "5px 0 0", fontSize: 11, color: "var(--text-faint)" }}>{ev.score}/100</p>
         </div>
       </div>
 
       {/* Rows */}
       <div style={{ padding: "16px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
         {[
-          { icon: "✔", label: isFr ? "Ce qui était bien" : "What was good",    text: ev.what_was_good,        col: "#065F46", bg: "#ECFDF5" },
-          { icon: "✘", label: isFr ? "Ce qui manquait"  : "What was missing",  text: ev.what_was_missing,     col: "#991B1B", bg: "#FEF2F2" },
-          { icon: "★", label: isFr ? "Réponse idéale"   : "Ideal answer",      text: ev.ideal_answer_summary, col: "#1E3A8A", bg: "#EFF6FF" },
+          { icon: "✔", label: isFr ? "Ce qui était bien" : "What was good",    text: ev.what_was_good,        col: "#10B981", bg: "rgba(16,185,129,0.10)" },
+          { icon: "✘", label: isFr ? "Ce qui manquait"  : "What was missing",  text: ev.what_was_missing,     col: "#EF4444", bg: "rgba(239,68,68,0.10)" },
+          { icon: "★", label: isFr ? "Réponse idéale"   : "Ideal answer",      text: ev.ideal_answer_summary, col: "#3B82F6", bg: "rgba(59,130,246,0.10)" },
         ].map(row => (
           <div key={row.label} style={{
             display: "flex", gap: 10, padding: "10px 12px",
@@ -367,7 +362,7 @@ function FeedbackBlock({
               <p style={{ margin: "0 0 3px", fontSize: 10, fontWeight: 700, color: row.col, letterSpacing: "0.08em", textTransform: "uppercase" }}>
                 {row.label}
               </p>
-              <p style={{ margin: 0, fontSize: 13, color: "#374151", lineHeight: 1.55 }}>{row.text}</p>
+              <p style={{ margin: 0, fontSize: 13, color: "var(--text-primary)", lineHeight: 1.55 }}>{row.text}</p>
             </div>
           </div>
         ))}
@@ -393,28 +388,28 @@ function SessionSummary({
     <div>
       {/* Summary header */}
       <div style={{
-        background: "#fff", borderRadius: 16, padding: "28px 28px 24px",
+        background: "var(--surface)", borderRadius: 16, padding: "28px 28px 24px",
         boxShadow: CARD_SHADOW, marginBottom: 20, textAlign: "center",
       }}>
         <ScoreRing score={avg} size={80} />
-        <p style={{ margin: "16px 0 4px", fontSize: 20, fontWeight: 700, color: "#111827", letterSpacing: "-0.02em" }}>
+        <p style={{ margin: "16px 0 4px", fontSize: 20, fontWeight: 700, color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
           {avg >= 80 ? (isFr ? "Excellent travail" : "Excellent work")
             : avg >= 60 ? (isFr ? "Bon effort" : "Good effort")
             : (isFr ? "À améliorer" : "Needs more work")}
         </p>
-        <p style={{ margin: 0, fontSize: 13, color: "#6B7280" }}>
+        <p style={{ margin: 0, fontSize: 13, color: "var(--text-body)" }}>
           {isFr ? `Score moyen : ${avg}/100 sur ${questions.length} questions` : `Average score: ${avg}/100 across ${questions.length} questions`}
         </p>
         <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 20 }}>
           <button onClick={onExport} style={{
             padding: "9px 20px", borderRadius: 9999,
-            border: "1px solid rgba(17,24,39,0.15)",
-            background: "#fff", fontSize: 13, fontWeight: 500, color: "#374151", cursor: "pointer",
+            border: "1px solid var(--border-strong)",
+            background: "var(--surface-elevated)", fontSize: 13, fontWeight: 500, color: "var(--text-primary)", cursor: "pointer",
           }}>↓ {isFr ? "Enregistrer" : "Save .txt"}</button>
           <button onClick={onReset} style={{
             padding: "9px 20px", borderRadius: 9999,
-            border: "none", background: "#111827",
-            fontSize: 13, fontWeight: 600, color: "#fff", cursor: "pointer",
+            border: "none", background: "var(--nav-active-bg)",
+            fontSize: 13, fontWeight: 600, color: "var(--nav-active-text)", cursor: "pointer",
           }}>{isFr ? "Nouvelle session" : "New session"}</button>
         </div>
       </div>
@@ -429,9 +424,9 @@ function SessionSummary({
           const type = typeMeta(q.type);
           return (
             <div key={q.id} style={{
-              background: "#fff", borderRadius: 12,
-              border: "1px solid rgba(17,24,39,0.08)",
-              overflow: "hidden", boxShadow: "0 1px 3px rgba(17,24,39,0.04)",
+              background: "var(--surface)", borderRadius: 12,
+              border: "1px solid var(--border)",
+              overflow: "hidden", boxShadow: "var(--shadow-soft)",
             }}>
               <button
                 onClick={() => setOpen(isOpen ? null : q.id)}
@@ -442,29 +437,29 @@ function SessionSummary({
                 }}
               >
                 {ev ? <ScoreRing score={ev.score} size={36} /> : (
-                  <div style={{ width: 36, height: 36, borderRadius: "50%", background: "#F3F4F6", flexShrink: 0 }} />
+                  <div style={{ width: 36, height: 36, borderRadius: "50%", background: "var(--progress-track)", flexShrink: 0 }} />
                 )}
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
-                    <span style={{ fontSize: 11, fontWeight: 600, color: "#9CA3AF" }}>Q{idx + 1}</span>
+                    <span style={{ fontSize: 11, fontWeight: 600, color: "var(--text-faint)" }}>Q{idx + 1}</span>
                     <span style={{ fontSize: 10, fontWeight: 600, padding: "1px 7px", borderRadius: 99, background: type.bg, color: type.color }}>{q.type}</span>
                     <span style={{ width: 6, height: 6, borderRadius: "50%", background: diff.dot, display: "inline-block" }} />
                   </div>
-                  <p style={{ margin: 0, fontSize: 13, fontWeight: 500, color: "#111827",
+                  <p style={{ margin: 0, fontSize: 13, fontWeight: 500, color: "var(--text-primary)",
                     overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{q.question}</p>
                 </div>
-                <span style={{ fontSize: 18, color: "#9CA3AF", transition: "transform 200ms",
+                <span style={{ fontSize: 18, color: "var(--text-faint)", transition: "transform 200ms",
                   transform: isOpen ? "rotate(180deg)" : "rotate(0deg)" }}>›</span>
               </button>
 
               {isOpen && (
-                <div style={{ padding: "0 18px 18px", borderTop: "1px solid rgba(17,24,39,0.06)" }}>
+                <div style={{ padding: "0 18px 18px", borderTop: "1px solid var(--border)" }}>
                   {ans?.text && (
-                    <div style={{ marginTop: 14, padding: "12px 14px", background: "#F9FAFB", borderRadius: 8 }}>
-                      <p style={{ margin: "0 0 4px", fontSize: 10, fontWeight: 600, color: "#9CA3AF", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                    <div style={{ marginTop: 14, padding: "12px 14px", background: "var(--surface-tinted)", borderRadius: 8 }}>
+                      <p style={{ margin: "0 0 4px", fontSize: 10, fontWeight: 600, color: "var(--text-faint)", letterSpacing: "0.08em", textTransform: "uppercase" }}>
                         {isFr ? "Votre réponse" : "Your answer"}
                       </p>
-                      <p style={{ margin: 0, fontSize: 13, color: "#374151", whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{ans.text}</p>
+                      <p style={{ margin: 0, fontSize: 13, color: "var(--text-primary)", whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{ans.text}</p>
                     </div>
                   )}
                   {ev && <FeedbackBlock ev={ev} isFr={isFr} />}
@@ -618,26 +613,17 @@ export default function InterviewPrepPage() {
 
         {/* Page header */}
         <div style={{ marginBottom: 32 }}>
-          <div style={{
-            display: "inline-flex", alignItems: "center", gap: 8,
-            padding: "4px 14px 4px 8px", borderRadius: 9999,
-            background: "rgba(255,255,255,0.82)",
-            backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)",
-            border: "1px solid rgba(17,24,39,0.09)",
-            boxShadow: "0 1px 4px rgba(17,24,39,0.06)", marginBottom: 16,
-          }}>
-            <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#111827", display: "inline-block" }} />
-            <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "#6B7280" }}>
-              {isFr ? "Préparation aux entretiens" : "Interview Prep"}
-            </span>
+          <div className="page-overline-badge">
+            <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--text-primary)", display: "inline-block" }} />
+            <span>{isFr ? "Préparation aux entretiens" : "Interview Prep"}</span>
           </div>
           <h1 style={{
             margin: 0, fontSize: "clamp(26px, 4vw, 38px)",
-            fontWeight: 500, lineHeight: 1.1, letterSpacing: "-0.025em", color: "#111827",
+            fontWeight: 500, lineHeight: 1.1, letterSpacing: "-0.025em", color: "var(--text-primary)",
           }}>
             {isFr ? "Prêt pour l'\u200bentretien ?" : "Ready for the\u00a0interview?"}
           </h1>
-          <p style={{ fontSize: 14, color: "#6B7280", marginTop: 8, marginBottom: 0, lineHeight: 1.6 }}>
+          <p style={{ fontSize: 14, color: "var(--text-body)", marginTop: 8, marginBottom: 0, lineHeight: 1.6 }}>
             {isFr
               ? "Décrivez le poste. L'IA génère 10 questions ciblées. Répondez une par une, recevez un feedback instantané."
               : "Describe the role. The AI generates 10 tailored questions. Answer one at a time, get instant feedback."
@@ -648,14 +634,14 @@ export default function InterviewPrepPage() {
         {/* Form card */}
         <div style={{
           padding: 1, borderRadius: 20,
-          background: "linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(17,24,39,0.06) 100%)",
+          background: "var(--card-shell-gradient)",
         }}>
           <div style={{
-            borderRadius: 19, background: "#fff",
+            borderRadius: 19, background: "var(--card-inner-bg)",
             boxShadow: CARD_SHADOW, padding: "32px",
           }}>
             <form onSubmit={handleGenerate}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18, marginBottom: 18 }}>
+              <div className="grid-cols-responsive-2" style={{ marginBottom: 18 }}>
                 <FormField
                   label={isFr ? "Intitulé du poste *" : "Job Title *"}
                   value={jobTitle} onChange={setJobTitle}
@@ -698,9 +684,9 @@ export default function InterviewPrepPage() {
 
               {error && (
                 <div style={{
-                  color: "#991B1B", background: "#FEF2F2",
+                  color: "#EF4444", background: "rgba(239,68,68,0.10)",
                   padding: "10px 14px", borderRadius: 9, fontSize: 13, marginBottom: 18,
-                  border: "1px solid #FECACA",
+                  border: "1px solid rgba(239,68,68,0.25)",
                 }}>{error}</div>
               )}
 
@@ -709,12 +695,12 @@ export default function InterviewPrepPage() {
                 disabled={generating}
                 style={{
                   width: "100%", padding: "13px 0",
-                  background: generating ? "#9CA3AF" : "#111827",
-                  color: "#fff", border: "none", borderRadius: 9999,
+                  background: generating ? "var(--text-faint)" : "var(--nav-active-bg)",
+                  color: generating ? "#fff" : "var(--nav-active-text)", border: "none", borderRadius: 9999,
                   fontSize: 14, fontWeight: 600, letterSpacing: "0.01em",
                   cursor: generating ? "not-allowed" : "pointer",
                   transition: "background 150ms ease",
-                  boxShadow: generating ? "none" : "0 1px 2px rgba(0,0,0,0.2), 0 4px 12px rgba(17,24,39,0.25)",
+                  boxShadow: generating ? "none" : "var(--shadow-cta)",
                 }}
               >
                 {generating
@@ -760,13 +746,13 @@ export default function InterviewPrepPage() {
         marginBottom: 24,
       }}>
         <div>
-          <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#111827" }}>
+          <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--text-primary)" }}>
             {sessionMeta.job_title}
             {sessionMeta.company_name && (
-              <span style={{ fontWeight: 400, color: "#9CA3AF" }}> @ {sessionMeta.company_name}</span>
+              <span style={{ fontWeight: 400, color: "var(--text-faint)" }}> @ {sessionMeta.company_name}</span>
             )}
           </p>
-          <p style={{ margin: "2px 0 0", fontSize: 12, color: "#9CA3AF" }}>
+          <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--text-faint)" }}>
             {answeredCount} / {questions.length} {isFr ? "évaluées" : "evaluated"}
             {answeredCount > 0 && (() => {
               const avg = Math.round(
@@ -788,9 +774,9 @@ export default function InterviewPrepPage() {
               onClick={() => setPhase("summary")}
               style={{
                 padding: "8px 18px", borderRadius: 9999,
-                background: "#111827", color: "#fff",
+                background: "var(--nav-active-bg)", color: "var(--nav-active-text)",
                 border: "none", fontSize: 12, fontWeight: 600, cursor: "pointer",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.2), 0 4px 12px rgba(17,24,39,0.25)",
+                boxShadow: "var(--shadow-soft)",
               }}
             >{isFr ? "Voir le résumé →" : "View Summary →"}</button>
           )}
@@ -798,38 +784,37 @@ export default function InterviewPrepPage() {
             onClick={() => { setPhase("setup"); setQuestions([]); setAnswers({}); }}
             style={{
               padding: "8px 16px", borderRadius: 9999,
-              border: "1px solid rgba(17,24,39,0.15)",
-              background: "#fff", fontSize: 12, fontWeight: 500, color: "#6B7280", cursor: "pointer",
+              border: "1px solid var(--border-strong)",
+              background: "var(--surface-elevated)", fontSize: 12, fontWeight: 500, color: "var(--text-body)", cursor: "pointer",
             }}
           >{isFr ? "← Nouveau" : "← New session"}</button>
         </div>
       </div>
 
       {/* Progress bar */}
-      <div style={{ height: 3, background: "#F3F4F6", borderRadius: 99, overflow: "hidden", marginBottom: 28 }}>
+      <div style={{ height: 3, background: "var(--progress-track)", borderRadius: 99, overflow: "hidden", marginBottom: 28 }}>
         <div style={{
           height: "100%",
           width: `${(answeredCount / questions.length) * 100}%`,
-          background: "#111827", borderRadius: 99,
+          background: "var(--text-primary)", borderRadius: 99,
           transition: "width 0.6s ease",
         }} />
       </div>
 
       {/* Two-panel layout */}
-      <div style={{ display: "grid", gridTemplateColumns: "220px 1fr", gap: 20, alignItems: "start" }}>
+      <div className="page-sidebar-layout">
 
         {/* ── Left: Question navigator */}
-        <div style={{
-          position: "sticky", top: 80,
-          background: "rgba(255,255,255,0.6)",
+        <div className="sidebar-panel" style={{
+          background: "var(--surface-glass)",
           backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)",
-          borderRadius: 14, border: "1px solid rgba(17,24,39,0.07)",
+          borderRadius: 14, border: "1px solid var(--border)",
           padding: 10,
-          boxShadow: "0 1px 3px rgba(17,24,39,0.04)",
+          boxShadow: "var(--shadow-soft)",
         }}>
           <p style={{
             margin: "0 4px 8px", fontSize: 10, fontWeight: 600,
-            color: "#9CA3AF", letterSpacing: "0.1em", textTransform: "uppercase",
+            color: "var(--text-faint)", letterSpacing: "0.1em", textTransform: "uppercase",
           }}>
             {isFr ? "Questions" : "Questions"}
           </p>
@@ -848,22 +833,22 @@ export default function InterviewPrepPage() {
         </div>
 
         {/* ── Right: Active question card */}
-        <div>
+        <div className="main-panel">
           <div style={{
             padding: 1, borderRadius: 18,
-            background: "linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(17,24,39,0.05) 100%)",
+            background: "var(--card-shell-gradient)",
           }}>
             <div style={{
-              borderRadius: 17, background: "#fff",
+              borderRadius: 17, background: "var(--card-inner-bg)",
               boxShadow: CARD_SHADOW,
             }}>
 
               {/* Question header */}
-              <div style={{ padding: "22px 26px 18px", borderBottom: "1px solid rgba(17,24,39,0.06)" }}>
+              <div style={{ padding: "22px 26px 18px", borderBottom: "1px solid var(--border)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
                   <div style={{
                     width: 28, height: 28, borderRadius: "50%",
-                    background: "#111827", color: "#fff",
+                    background: "var(--nav-active-bg)", color: "var(--nav-active-text)",
                     display: "flex", alignItems: "center", justifyContent: "center",
                     fontSize: 11, fontWeight: 700, flexShrink: 0,
                   }}>{activeIdx + 1}</div>
@@ -872,14 +857,14 @@ export default function InterviewPrepPage() {
                     padding: "3px 10px", borderRadius: 99,
                     background: activeType.bg, color: activeType.color,
                   }}>{activeQ.type}</span>
-                  <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: "#9CA3AF" }}>
+                  <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 11, color: "var(--text-faint)" }}>
                     <span style={{ width: 7, height: 7, borderRadius: "50%", background: activeDiff.dot, display: "inline-block" }} />
                     {activeDiff.label}
                   </span>
                 </div>
                 <p style={{
                   margin: 0, fontSize: 16, fontWeight: 500,
-                  color: "#111827", lineHeight: 1.65, whiteSpace: "pre-wrap",
+                  color: "var(--text-primary)", lineHeight: 1.65, whiteSpace: "pre-wrap",
                 }}>{activeQ.question}</p>
               </div>
 
@@ -903,25 +888,25 @@ export default function InterviewPrepPage() {
                       style={{
                         width: "100%", resize: "vertical",
                         padding: "12px 14px", borderRadius: 10,
-                        border: "1px solid rgba(17,24,39,0.12)",
-                        fontSize: 14, color: "#111827", lineHeight: 1.65,
-                        background: activeAns.evaluating ? "#F9FAFB" : "#fff",
-                        outline: "none", fontFamily: "'Inter', sans-serif",
+                        border: "1px solid var(--input-border)",
+                        fontSize: 14, color: "var(--input-text)", lineHeight: 1.65,
+                        background: activeAns.evaluating ? "var(--surface-tinted)" : "var(--input-bg)",
+                        outline: "none", fontFamily: "inherit",
                         boxSizing: "border-box",
                         transition: "border-color 150ms, box-shadow 150ms",
                       }}
                       onFocus={e => {
-                        e.currentTarget.style.borderColor = "rgba(17,24,39,0.3)";
-                        e.currentTarget.style.boxShadow   = "0 0 0 3px rgba(17,24,39,0.06)";
+                        e.currentTarget.style.borderColor = "var(--input-focus-border)";
+                        e.currentTarget.style.boxShadow   = "var(--input-focus-shadow)";
                       }}
                       onBlur={e => {
-                        e.currentTarget.style.borderColor = "rgba(17,24,39,0.12)";
+                        e.currentTarget.style.borderColor = "var(--input-border)";
                         e.currentTarget.style.boxShadow   = "none";
                       }}
                     />
 
                     {activeAns.evalError && (
-                      <p style={{ fontSize: 12, color: "#991B1B", marginTop: 8 }}>{activeAns.evalError}</p>
+                      <p style={{ fontSize: 12, color: "#EF4444", marginTop: 8 }}>{activeAns.evalError}</p>
                     )}
 
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 14 }}>
@@ -929,7 +914,7 @@ export default function InterviewPrepPage() {
                       <button
                         onClick={() => setShowHint(v => !v)}
                         style={{
-                          fontSize: 12, color: "#9CA3AF",
+                          fontSize: 12, color: "var(--text-faint)",
                           background: "none", border: "none", cursor: "pointer", padding: 0,
                           textDecoration: "underline", textDecorationStyle: "dotted",
                         }}
@@ -946,9 +931,9 @@ export default function InterviewPrepPage() {
                             onClick={() => setActiveIdx(i => i + 1)}
                             style={{
                               padding: "9px 18px", borderRadius: 9999,
-                              border: "1px solid rgba(17,24,39,0.15)",
-                              background: "#fff", fontSize: 13,
-                              fontWeight: 500, color: "#6B7280", cursor: "pointer",
+                              border: "1px solid var(--border-strong)",
+                              background: "var(--surface-elevated)", fontSize: 13,
+                              fontWeight: 500, color: "var(--text-body)", cursor: "pointer",
                             }}
                           >{isFr ? "Passer →" : "Skip →"}</button>
                         )}
@@ -959,12 +944,12 @@ export default function InterviewPrepPage() {
                           disabled={!canSubmit}
                           style={{
                             padding: "9px 24px", borderRadius: 9999,
-                            background: !canSubmit ? "#E5E7EB" : "#111827",
-                            color: !canSubmit ? "#9CA3AF" : "#fff",
+                            background: !canSubmit ? "var(--progress-track)" : "var(--nav-active-bg)",
+                            color: !canSubmit ? "var(--text-faint)" : "var(--nav-active-text)",
                             border: "none", fontSize: 13, fontWeight: 600,
                             cursor: !canSubmit ? "not-allowed" : "pointer",
                             transition: "all 150ms ease",
-                            boxShadow: !canSubmit ? "none" : "0 1px 2px rgba(0,0,0,0.15), 0 4px 10px rgba(17,24,39,0.2)",
+                            boxShadow: !canSubmit ? "none" : "var(--shadow-soft)",
                           }}
                         >
                           {activeAns.evaluating
@@ -978,9 +963,9 @@ export default function InterviewPrepPage() {
                     {showHint && (
                       <div style={{
                         marginTop: 14, padding: "10px 14px",
-                        background: "rgba(17,24,39,0.03)",
-                        borderRadius: 8, border: "1px dashed rgba(17,24,39,0.12)",
-                        fontSize: 12, color: "#6B7280", lineHeight: 1.6, fontStyle: "italic",
+                        background: "var(--surface-tinted)",
+                        borderRadius: 8, border: "1px dashed var(--border-strong)",
+                        fontSize: 12, color: "var(--text-body)", lineHeight: 1.6, fontStyle: "italic",
                       }}>
                         💡 {activeQ.hint}
                       </div>
@@ -990,13 +975,13 @@ export default function InterviewPrepPage() {
                   <>
                     {/* Answered — show answer + feedback */}
                     <div style={{
-                      padding: "12px 14px", background: "#F9FAFB",
+                      padding: "12px 14px", background: "var(--surface-tinted)",
                       borderRadius: 10, marginBottom: 4,
                     }}>
-                      <p style={{ margin: "0 0 4px", fontSize: 10, fontWeight: 600, color: "#9CA3AF", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                      <p style={{ margin: "0 0 4px", fontSize: 10, fontWeight: 600, color: "var(--text-faint)", letterSpacing: "0.08em", textTransform: "uppercase" }}>
                         {isFr ? "Votre réponse" : "Your answer"}
                       </p>
-                      <p style={{ margin: 0, fontSize: 13, color: "#374151", whiteSpace: "pre-wrap", lineHeight: 1.6 }}>
+                      <p style={{ margin: 0, fontSize: 13, color: "var(--text-primary)", whiteSpace: "pre-wrap", lineHeight: 1.6 }}>
                         {activeAns.text}
                       </p>
                     </div>
@@ -1010,9 +995,9 @@ export default function InterviewPrepPage() {
                           onClick={() => setActiveIdx(i => i + 1)}
                           style={{
                             padding: "9px 24px", borderRadius: 9999,
-                            background: "#111827", color: "#fff",
+                            background: "var(--nav-active-bg)", color: "var(--nav-active-text)",
                             border: "none", fontSize: 13, fontWeight: 600, cursor: "pointer",
-                            boxShadow: "0 1px 2px rgba(0,0,0,0.15), 0 4px 10px rgba(17,24,39,0.2)",
+                            boxShadow: "var(--shadow-soft)",
                           }}
                         >{isFr ? "Question suivante →" : "Next question →"}</button>
                       ) : allDone ? (
@@ -1020,9 +1005,9 @@ export default function InterviewPrepPage() {
                           onClick={() => setPhase("summary")}
                           style={{
                             padding: "9px 24px", borderRadius: 9999,
-                            background: "#111827", color: "#fff",
+                            background: "var(--nav-active-bg)", color: "var(--nav-active-text)",
                             border: "none", fontSize: 13, fontWeight: 600, cursor: "pointer",
-                            boxShadow: "0 1px 2px rgba(0,0,0,0.15), 0 4px 10px rgba(17,24,39,0.2)",
+                            boxShadow: "var(--shadow-soft)",
                           }}
                         >{isFr ? "Voir le résumé →" : "View Summary →"}</button>
                       ) : null}

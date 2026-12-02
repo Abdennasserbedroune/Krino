@@ -16,6 +16,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import Link from "next/link";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export function BuilderHeader() {
   const draft       = useCvBuilderStore((s) => s.draft);
@@ -113,12 +114,12 @@ export function BuilderHeader() {
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === "Escape") setEditingTitle(false);
             }}
-            className="text-sm font-semibold bg-transparent border-b border-[#111827] focus:outline-none text-center min-w-0 max-w-[180px]"
+            className="text-sm font-semibold bg-transparent border-b border-foreground focus:outline-none text-center min-w-0 max-w-[180px]"
           />
         ) : (
           <button
             onClick={() => setEditingTitle(true)}
-            className="group flex items-center gap-1.5 text-sm font-semibold text-foreground hover:text-[#111827] transition-colors truncate max-w-[180px]"
+            className="group flex items-center gap-1.5 text-sm font-semibold text-foreground hover:opacity-80 transition-opacity truncate max-w-[180px]"
           >
             <span className="truncate">{draft?.title || "Untitled Resume"}</span>
             <Pencil className="h-3 w-3 opacity-0 group-hover:opacity-40 shrink-0 transition-opacity" />
@@ -186,7 +187,7 @@ export function BuilderHeader() {
           className={cn(
             "flex items-center gap-1.5 h-8 px-3 rounded-md text-xs font-semibold transition-all",
             isDirty && !isSaving
-              ? "bg-[#111827] text-white hover:bg-[#1f2937]"
+              ? "bg-[var(--nav-active-bg)] text-[var(--nav-active-text)] hover:opacity-90"
               : "text-muted-foreground cursor-default opacity-50"
           )}
         >
@@ -203,6 +204,8 @@ export function BuilderHeader() {
           <Download className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Export</span>
         </button>
+
+        <ThemeToggle variant="icon" className="h-8 px-2.5" />
 
         <div className="w-px h-4 bg-border mx-0.5" />
 

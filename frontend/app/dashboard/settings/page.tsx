@@ -3,20 +3,22 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/auth/client';
 import { supabase } from '@/lib/supabase';
+import { useTheme } from '@/components/providers/ThemeProvider';
+import { useLanguage } from '@/lib/i18n/LanguageContext';
 import {
   User, Bell, Shield, Palette, Globe, LogOut, ChevronRight, Check, Loader2,
 } from 'lucide-react';
 
-// ── Warm palette — mirrors the dashboard layout (#F7F3EF bg, #FFEDD5 accent) ──
+// ── Design tokens (CSS variable driven) ──
 const T = {
-  text:    '#1C1917',          // warm near-black (not cold #111827)
-  muted:   '#78716C',          // warm stone-500
-  subtle:  '#A8A29E',          // warm stone-400
-  border:  'rgba(120,113,108,0.18)', // warm stone border
-  primary: '#C2410C',          // terracotta — matches the warm accent family
+  text:    'var(--text-primary)',
+  muted:   'var(--text-body)',
+  subtle:  'var(--text-faint)',
+  border:  'var(--border-strong)',
+  primary: 'var(--accent)',
   danger:  '#DC2626',
   success: '#16A34A',
-  inputBg: 'rgba(255,255,255,0.6)',  // soft white on the warm cream bg
+  inputBg: 'var(--input-bg)',
   pill:    9999 as number,
   ctrl:    10   as number,
 };
@@ -39,8 +41,8 @@ function Row({
 }: { label: string; description?: string; control: React.ReactNode; last?: boolean }) {
   return (
     <div style={{
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-      gap: 32, padding: '14px 0',
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap',
+      gap: 16, padding: '14px 0',
       borderBottom: last ? 'none' : `1px solid ${T.border}`,
     }}>
       <div style={{ minWidth: 0 }}>
@@ -63,7 +65,7 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
     <button onClick={() => onChange(!on)} role="switch" aria-checked={on}
       style={{
         width: 44, height: 24, borderRadius: T.pill, border: 'none', cursor: 'pointer',
-        background: on ? T.primary : 'rgba(120,113,108,0.25)',
+        background: on ? 'var(--seeker)' : 'var(--border-strong)',
         position: 'relative', transition: 'background 200ms ease', flexShrink: 0,
       }}
     >
@@ -80,8 +82,8 @@ function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void 
 function Btn({
   onClick, loading: busy, children, danger, ghost,
 }: { onClick: () => void; loading?: boolean; children: React.ReactNode; danger?: boolean; ghost?: boolean }) {
-  const bg    = danger ? T.danger : ghost ? 'transparent' : T.primary;
-  const color = ghost ? T.muted : '#fff';
+  const bg    = danger ? T.danger : ghost ? 'transparent' : 'var(--nav-active-bg)';
+  const color = danger ? '#fff' : ghost ? T.muted : 'var(--nav-active-text)';
   const bdr   = ghost ? `1px solid ${T.border}` : 'none';
   return (
     <button onClick={onClick} disabled={busy} style={{
@@ -109,7 +111,7 @@ function TextInput({ value, onChange, placeholder, width = 220 }: {
   return (
     <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
       style={{
-        width, boxSizing: 'border-box',
+        width: `min(${width}px, 100%)`, boxSizing: 'border-box',
         border: `1px solid ${T.border}`, borderRadius: T.ctrl,
         background: T.inputBg, padding: '8px 12px',
         fontSize: 13, color: T.text, fontFamily: 'inherit', outline: 'none',
@@ -121,18 +123,18 @@ function TextInput({ value, onChange, placeholder, width = 220 }: {
 // ── Page ───────────────────────────────────────────────────────────────────
 export default function SettingsPage() {
   const { email } = useAuth();
+  const { theme, setTheme } = useTheme();
+  const { locale, setLocale } = useLanguage();
+
   const [name,          setName]          = useState('');
   const [bio,           setBio]           = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileSaved,  setProfileSaved]  = useState(false);
-  const [profileError, setProfileError] = useState('');
+  const [profileError,  setProfileError]  = useState('');
 
   const [notifJobMatch, setNotifJobMatch] = useState(true);
   const [notifAnalysis, setNotifAnalysis] = useState(false);
   const [notifDigest,   setNotifDigest]   = useState(true);
-
-  const [theme,    setTheme]    = useState<'system' | 'light' | 'dark'>('system');
-  const [language, setLanguage] = useState('en');
 
   useEffect(() => {
     (async () => {
@@ -164,7 +166,7 @@ export default function SettingsPage() {
   const iconProps = { width: 13, height: 13, color: T.subtle } as const;
 
   return (
-    <div style={{ maxWidth: 640, fontFamily: 'Inter, sans-serif', color: T.text }}>
+    <div style={{ maxWidth: 640, fontFamily: 'var(--font-sans)', color: T.text }}>
 
       {/* Page title */}
       <div style={{ marginBottom: 44 }}>
@@ -184,7 +186,7 @@ export default function SettingsPage() {
           <textarea value={bio} onChange={e => setBio(e.target.value)} rows={2}
             placeholder="e.g. Data analyst open to remote roles"
             style={{
-              width: 260, boxSizing: 'border-box',
+              width: 'min(260px, 100%)', boxSizing: 'border-box',
               border: `1px solid ${T.border}`, borderRadius: T.ctrl,
               background: T.inputBg, padding: '8px 12px',
               fontSize: 13, color: T.text, fontFamily: 'inherit',
@@ -221,9 +223,9 @@ export default function SettingsPage() {
           <div style={{ display: 'flex', gap: 6 }}>
             {(['system', 'light', 'dark'] as const).map(opt => (
               <button key={opt} onClick={() => setTheme(opt)} style={{
-                padding: '6px 14px', borderRadius: T.pill, border: `1px solid ${theme === opt ? T.primary : T.border}`,
-                background: theme === opt ? 'rgba(194,65,12,0.08)' : 'transparent',
-                color: theme === opt ? T.primary : T.muted,
+                padding: '6px 14px', borderRadius: T.pill, border: `1px solid ${theme === opt ? 'var(--seeker)' : T.border}`,
+                background: theme === opt ? 'var(--seeker-soft)' : 'transparent',
+                color: theme === opt ? 'var(--seeker)' : T.muted,
                 fontSize: 12, fontWeight: theme === opt ? 600 : 400,
                 fontFamily: 'inherit', cursor: 'pointer',
                 transition: 'all 150ms ease',
@@ -239,17 +241,15 @@ export default function SettingsPage() {
 
       {/* LANGUAGE */}
       <SectionTitle icon={<Globe style={iconProps} />} label="Language & Region" />
-      <Row label="Language" description="Interface language for Pathwise." last
+      <Row label="Language" description="Interface language for Krino." last
         control={
-          <select value={language} onChange={e => setLanguage(e.target.value)} style={{
+          <select value={locale} onChange={e => setLocale(e.target.value as 'en' | 'fr')} style={{
             border: `1px solid ${T.border}`, borderRadius: T.ctrl,
             background: T.inputBg, padding: '8px 12px',
             fontSize: 13, color: T.text, fontFamily: 'inherit', outline: 'none',
           }}>
             <option value="en">English</option>
             <option value="fr">Français</option>
-            <option value="ar">العربية</option>
-            <option value="es">Español</option>
           </select>
         }
       />
@@ -260,14 +260,14 @@ export default function SettingsPage() {
       <SectionTitle icon={<Shield style={iconProps} />} label="Security" />
       <Row label="Password" description="Change your account password."
         control={
-          <a href="/auth/reset-password" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 500, color: T.primary, textDecoration: 'none' }}>
+          <a href="/auth/reset-password" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 13, fontWeight: 500, color: 'var(--seeker)', textDecoration: 'none' }}>
             Change password <ChevronRight style={{ width: 14, height: 14 }} />
           </a>
         }
       />
       <Row label="Active sessions" description="You are currently signed in on this device." last
         control={
-          <span style={{ fontSize: 12, padding: '3px 10px', borderRadius: T.pill, background: 'rgba(22,163,74,0.1)', color: T.success, fontWeight: 600, border: '1px solid rgba(22,163,74,0.2)' }}>
+          <span style={{ fontSize: 12, padding: '3px 10px', borderRadius: T.pill, background: 'rgba(22,163,74,0.12)', color: '#22c55e', fontWeight: 600, border: '1px solid rgba(22,163,74,0.25)' }}>
             1 active
           </span>
         }
@@ -277,7 +277,7 @@ export default function SettingsPage() {
 
       {/* SESSION */}
       <SectionTitle icon={<LogOut style={iconProps} />} label="Session" />
-      <Row label="Sign out of Pathwise" description="You will be redirected to the home page." last
+      <Row label="Sign out of Krino" description="You will be redirected to the home page." last
         control={<Btn onClick={signOut} danger>Sign Out</Btn>}
       />
 

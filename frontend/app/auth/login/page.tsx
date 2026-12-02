@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 
 const IconArrowRight = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -65,8 +66,8 @@ type Role = 'seeker' | 'recruiter';
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 440, padding: 1, borderRadius: 32, background: 'linear-gradient(135deg,rgba(255,255,255,0.92) 0%,rgba(17,24,39,0.07) 100%)' }}>
-      <div style={{ borderRadius: 31, background: '#fff', padding: '40px 36px 36px', boxShadow: '0 0 0 1px rgba(0,0,0,0.06),0 6px 6px -3px rgba(0,0,0,0.06),0 24px 24px -12px rgba(0,0,0,0.06)' }}>
+    <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 440, padding: 1, borderRadius: 32, background: 'var(--card-shell-gradient)' }}>
+      <div style={{ borderRadius: 31, background: 'var(--card-inner-bg)', padding: '40px 36px 36px', boxShadow: 'var(--shadow-card)' }}>
         {children}
       </div>
     </div>
@@ -130,102 +131,104 @@ export default function LoginPage() {
     router.push(getDashboardRoute(profile?.role ?? role));
   }, [email, password, role, router]);
 
-  const inputCss: React.CSSProperties = { height: 44, width: '100%', padding: '0 14px', borderRadius: 12, border: '1.5px solid rgba(17,24,39,.14)', background: 'rgba(17,24,39,.02)', fontSize: 14, fontFamily: 'inherit', color: '#111827', outline: 'none', boxSizing: 'border-box' };
+  const inputCss: React.CSSProperties = { height: 44, width: '100%', padding: '0 14px', borderRadius: 12, border: '1.5px solid var(--input-border)', background: 'var(--input-bg)', fontSize: 14, fontFamily: 'inherit', color: 'var(--input-text)', outline: 'none', boxSizing: 'border-box' };
   const accent = role === 'recruiter' ? '#f97316' : '#3b82f6';
 
   return (
-    <div style={{ minHeight: '100dvh', background: '#F7F3EF', fontFamily: "'Inter',sans-serif", display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 24, position: 'relative', overflowX: 'hidden' }}>
-      <div aria-hidden style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0, background: 'radial-gradient(ellipse 80% 60% at 50% 0%,rgba(255,237,213,.55) 0%,transparent 70%)' }} />
-      <div aria-hidden style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0, backgroundImage: 'linear-gradient(to right,rgba(17,24,39,.04) 1px,transparent 1px),linear-gradient(to bottom,rgba(17,24,39,.04) 1px,transparent 1px)', backgroundSize: '48px 48px' }} />
+    <div style={{ minHeight: '100dvh', background: 'var(--background)', color: 'var(--text-primary)', fontFamily: 'var(--font-sans)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 24, position: 'relative', overflowX: 'hidden' }}>
+      <div aria-hidden className="bg-grid" style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0 }} />
+      <div style={{ position: 'fixed', top: 16, right: 20, zIndex: 20 }}>
+        <ThemeToggle variant="icon" />
+      </div>
 
       <div style={{ position: 'relative', zIndex: 1, marginBottom: 40 }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
           <Image src="/logo.png" alt="Krino" width={44} height={44} priority style={{ objectFit: 'contain' }} />
-          <span style={{ fontSize: 18, fontWeight: 700, color: '#111827', letterSpacing: '-0.02em' }}>Krino</span>
+          <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>Krino</span>
         </Link>
       </div>
 
       {step === 'role' && (
         <Card>
-          {error && <p role="alert" style={{ marginBottom: 16, fontSize: 13, color: '#dc2626', textAlign: 'center' }}>{error}</p>}
-          <h1 style={{ margin: '0 0 8px', fontSize: 26, fontWeight: 600, color: '#111827', letterSpacing: '-.02em' }}>Welcome back</h1>
-          <p style={{ margin: '0 0 28px', fontSize: 14, color: '#6B7280' }}>How are you using Krino?</p>
+          {error && <p role="alert" style={{ marginBottom: 16, fontSize: 13, color: '#ef4444', textAlign: 'center' }}>{error}</p>}
+          <h1 style={{ margin: '0 0 8px', fontSize: 26, fontWeight: 600, color: 'var(--text-primary)', letterSpacing: '-.02em' }}>Welcome back</h1>
+          <p style={{ margin: '0 0 28px', fontSize: 14, color: 'var(--text-body)' }}>How are you using Krino?</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {(['seeker', 'recruiter'] as Role[]).map(r => (
-              <button key={r} onClick={() => pickRole(r)} style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '18px 20px', borderRadius: 16, border: `1.5px solid ${r === 'seeker' ? 'rgba(59,130,246,.25)' : 'rgba(249,115,22,.25)'}`, background: r === 'seeker' ? 'rgba(59,130,246,.04)' : 'rgba(249,115,22,.04)', cursor: 'pointer', width: '100%', fontFamily: 'inherit' }}>
-                <div style={{ width: 48, height: 48, borderRadius: 12, background: r === 'seeker' ? 'rgba(59,130,246,.10)' : 'rgba(249,115,22,.10)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{r === 'seeker' ? <IconSeeker /> : <IconRecruiter />}</div>
+              <button key={r} onClick={() => pickRole(r)} style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '18px 20px', borderRadius: 16, border: `1.5px solid ${r === 'seeker' ? 'var(--seeker-soft-border)' : 'var(--recruiter-soft-border)'}`, background: r === 'seeker' ? 'var(--seeker-soft)' : 'var(--recruiter-soft)', cursor: 'pointer', width: '100%', fontFamily: 'inherit' }}>
+                <div style={{ width: 48, height: 48, borderRadius: 12, background: r === 'seeker' ? 'rgba(59,130,246,.14)' : 'rgba(249,115,22,.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{r === 'seeker' ? <IconSeeker /> : <IconRecruiter />}</div>
                 <div style={{ flex: 1, textAlign: 'left' }}>
-                  <div style={{ fontSize: 15, fontWeight: 600, color: '#111827', marginBottom: 3 }}>{r === 'seeker' ? 'Job Seeker' : 'Recruiter / HR Team'}</div>
-                  <div style={{ fontSize: 13, color: '#6B7280' }}>{r === 'seeker' ? 'Analyse & optimise your resume' : 'Screen and rank candidates'}</div>
+                  <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 3 }}>{r === 'seeker' ? 'Job Seeker' : 'Recruiter / HR Team'}</div>
+                  <div style={{ fontSize: 13, color: 'var(--text-body)' }}>{r === 'seeker' ? 'Analyse & optimise your resume' : 'Screen and rank candidates'}</div>
                 </div>
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke={r === 'seeker' ? '#3b82f6' : '#f97316'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
             ))}
           </div>
           <div style={{ margin: '24px 0 0', display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ flex: 1, height: 1, background: 'rgba(17,24,39,.08)' }} />
-            <span style={{ fontSize: 12, color: '#9CA3AF' }}>New to Krino?</span>
-            <div style={{ flex: 1, height: 1, background: 'rgba(17,24,39,.08)' }} />
+            <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+            <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>New to Krino?</span>
+            <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
           </div>
-          <Link href="/auth/register" style={{ marginTop: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', height: 44, borderRadius: 9999, border: '1.5px solid rgba(17,24,39,.14)', color: '#374151', fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>Create an account</Link>
+          <Link href="/auth/register" style={{ marginTop: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', height: 44, borderRadius: 9999, border: '1.5px solid var(--border-strong)', color: 'var(--text-primary)', fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>Create an account</Link>
         </Card>
       )}
 
       {step === 'form' && role && (
         <Card>
-          <button onClick={() => { setStep('role'); setError(null); }} style={{ marginBottom: 24, display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, color: '#6B7280', padding: 0, fontFamily: 'inherit' }}>
+          <button onClick={() => { setStep('role'); setError(null); }} style={{ marginBottom: 24, display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, color: 'var(--text-body)', padding: 0, fontFamily: 'inherit' }}>
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
             Back
           </button>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 12, background: role === 'seeker' ? 'rgba(59,130,246,.06)' : 'rgba(249,115,22,.06)', border: `1px solid ${role === 'seeker' ? 'rgba(59,130,246,.20)' : 'rgba(249,115,22,.20)'}`, marginBottom: 28 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 14px', borderRadius: 12, background: role === 'seeker' ? 'var(--seeker-soft)' : 'var(--recruiter-soft)', border: `1px solid ${role === 'seeker' ? 'var(--seeker-soft-border)' : 'var(--recruiter-soft-border)'}`, marginBottom: 28 }}>
             {role === 'seeker' ? <IconSeeker /> : <IconRecruiter />}
             <div>
-              <div style={{ fontSize: 13, fontWeight: 600, color: '#111827' }}>{role === 'seeker' ? 'Job Seeker' : 'Recruiter / HR Team'}</div>
-              <div style={{ fontSize: 11, color: '#9CA3AF' }}>Signing in as {role}</div>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>{role === 'seeker' ? 'Job Seeker' : 'Recruiter / HR Team'}</div>
+              <div style={{ fontSize: 11, color: 'var(--text-faint)' }}>Signing in as {role}</div>
             </div>
           </div>
-          <h2 style={{ margin: '0 0 6px', fontSize: 22, fontWeight: 600, color: '#111827', letterSpacing: '-.02em' }}>Welcome back</h2>
-          <p style={{ margin: '0 0 24px', fontSize: 14, color: '#6B7280' }}>Sign in to your Krino account</p>
+          <h2 style={{ margin: '0 0 6px', fontSize: 22, fontWeight: 600, color: 'var(--text-primary)', letterSpacing: '-.02em' }}>Welcome back</h2>
+          <p style={{ margin: '0 0 24px', fontSize: 14, color: 'var(--text-body)' }}>Sign in to your Krino account</p>
 
-          <button onClick={() => googleSignIn(role)} disabled={gLoading} style={{ width: '100%', height: 44, borderRadius: 9999, border: '1.5px solid rgba(17,24,39,.14)', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, fontSize: 14, fontWeight: 500, color: '#374151', cursor: gLoading ? 'not-allowed' : 'pointer', opacity: gLoading ? 0.6 : 1, fontFamily: 'inherit' }}>
-            <IconGoogle />{gLoading ? 'Redirecting\u2026' : 'Continue with Google'}
+          <button onClick={() => googleSignIn(role)} disabled={gLoading} style={{ width: '100%', height: 44, borderRadius: 9999, border: '1.5px solid var(--border-strong)', background: 'var(--surface-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, fontSize: 14, fontWeight: 500, color: 'var(--text-primary)', cursor: gLoading ? 'not-allowed' : 'pointer', opacity: gLoading ? 0.6 : 1, fontFamily: 'inherit' }}>
+            <IconGoogle />{gLoading ? 'Redirecting…' : 'Continue with Google'}
           </button>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '20px 0' }}>
-            <div style={{ flex: 1, height: 1, background: 'rgba(17,24,39,.08)' }} />
-            <span style={{ fontSize: 12, color: '#9CA3AF' }}>or continue with email</span>
-            <div style={{ flex: 1, height: 1, background: 'rgba(17,24,39,.08)' }} />
+            <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+            <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>or continue with email</span>
+            <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
           </div>
 
           <form onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <label htmlFor="l-email" style={{ fontSize: 13, fontWeight: 500, color: '#374151' }}>Email</label>
+              <label htmlFor="l-email" style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>Email</label>
               <input id="l-email" type="email" required placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" style={inputCss}
                 onFocus={e => { e.currentTarget.style.borderColor = accent; }}
-                onBlur={e => { e.currentTarget.style.borderColor = 'rgba(17,24,39,.14)'; }} />
+                onBlur={e => { e.currentTarget.style.borderColor = 'var(--input-border)'; }} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <label htmlFor="l-pass" style={{ fontSize: 13, fontWeight: 500, color: '#374151' }}>Password</label>
-                <Link href="/auth/forgot-password" style={{ fontSize: 12, color: '#6B7280', textDecoration: 'none' }}>Forgot password?</Link>
+                <label htmlFor="l-pass" style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>Password</label>
+                <Link href="/auth/forgot-password" style={{ fontSize: 12, color: 'var(--text-body)', textDecoration: 'none' }}>Forgot password?</Link>
               </div>
-              <input id="l-pass" type="password" required placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" style={inputCss}
+              <input id="l-pass" type="password" required placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" style={inputCss}
                 onFocus={e => { e.currentTarget.style.borderColor = accent; }}
-                onBlur={e => { e.currentTarget.style.borderColor = 'rgba(17,24,39,.14)'; }} />
+                onBlur={e => { e.currentTarget.style.borderColor = 'var(--input-border)'; }} />
             </div>
             {error && (
-              <div role="alert" style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(239,68,68,.06)', border: '1px solid rgba(239,68,68,.20)', fontSize: 13, color: '#dc2626' }}>
+              <div role="alert" style={{ padding: '10px 14px', borderRadius: 10, background: 'rgba(239,68,68,.10)', border: '1px solid rgba(239,68,68,.25)', fontSize: 13, color: '#ef4444' }}>
                 {error}
               </div>
             )}
-            <button type="submit" disabled={loading} style={{ marginTop: 4, height: 48, width: '100%', borderRadius: 9999, background: loading ? 'rgba(17,24,39,.45)' : (role === 'recruiter' ? '#f97316' : '#111827'), color: '#fff', fontSize: 15, fontWeight: 500, border: 'none', cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'inherit', opacity: loading ? 0.6 : 1 }}>
-              {loading ? 'Signing in\u2026' : <><span>Sign in</span><IconArrowRight /></>}
+            <button type="submit" disabled={loading} style={{ marginTop: 4, height: 48, width: '100%', borderRadius: 9999, background: role === 'recruiter' ? '#f97316' : 'var(--nav-active-bg)', color: role === 'recruiter' ? '#fff' : 'var(--nav-active-text)', fontSize: 15, fontWeight: 500, border: 'none', cursor: loading ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'inherit', opacity: loading ? 0.6 : 1 }}>
+              {loading ? 'Signing in…' : <><span>Sign in</span><IconArrowRight /></>}
             </button>
           </form>
         </Card>
       )}
 
-      <p style={{ position: 'relative', zIndex: 1, marginTop: 28, fontSize: 12, color: '#9CA3AF', textAlign: 'center' }}>
+      <p style={{ position: 'relative', zIndex: 1, marginTop: 28, fontSize: 12, color: 'var(--text-faint)', textAlign: 'center' }}>
         Protected by Supabase Auth &amp; PKCE.
       </p>
     </div>

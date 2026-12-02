@@ -70,8 +70,8 @@ function TemplateCard({ preset, selected, onSelect }: {
       className={cn(
         "relative flex flex-col rounded-xl border-2 overflow-hidden transition-all duration-200 text-left group w-full",
         selected
-          ? "border-[#111827] shadow-lg ring-2 ring-[#111827]/20"
-          : "border-border hover:border-[#111827]/40 hover:shadow-md"
+          ? "border-foreground shadow-lg ring-2 ring-foreground/20"
+          : "border-border hover:border-foreground/40 hover:shadow-md"
       )}
     >
       <button
@@ -91,7 +91,7 @@ function TemplateCard({ preset, selected, onSelect }: {
       )}
       {selected && (
         <span className="absolute top-2 left-2 z-10">
-          <CheckCircle2 className="h-4 w-4" style={{ color: "#111827" }} />
+          <CheckCircle2 className="h-4 w-4 text-foreground" />
         </span>
       )}
       <div className="h-44 p-3" style={{ background: `${preset.primaryColor}08` }}>
@@ -139,7 +139,7 @@ function DraftRow({ draft, onOpen, onDelete }: {
 
   return (
     <div
-      className="group relative flex items-center gap-3 w-full rounded-xl border border-border bg-card hover:border-[#111827]/30 hover:shadow-sm px-4 py-3 text-left transition-all"
+      className="group relative flex items-center gap-3 w-full rounded-xl border border-border bg-card hover:border-foreground/30 hover:shadow-sm px-4 py-3 text-left transition-all"
     >
       <button
         type="button"
@@ -147,8 +147,8 @@ function DraftRow({ draft, onOpen, onDelete }: {
         aria-label={`Open ${draft.title || "Untitled Resume"}`}
         className="absolute inset-0 rounded-xl"
       />
-      <div className="w-9 h-9 rounded-lg bg-[#111827]/5 flex items-center justify-center shrink-0">
-        <FileText className="h-4 w-4 text-[#111827]/60" />
+      <div className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center shrink-0">
+        <FileText className="h-4 w-4 text-muted-foreground" />
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-foreground truncate">{draft.title || "Untitled Resume"}</p>
@@ -265,7 +265,7 @@ export default function CvBuilderIndexPage() {
       {/* Template picker */}
       <div className="rounded-2xl border border-border bg-muted/40 p-6">
         <div className="flex items-center gap-2 mb-6">
-          <Sparkles className="h-4 w-4" style={{ color: "#111827" }} />
+          <Sparkles className="h-4 w-4 text-foreground" />
           <h2 className="text-sm font-semibold">Choose a starting template</h2>
           <span className="text-xs text-muted-foreground ml-1">
             — pre-filled with sample data, fully editable
@@ -292,7 +292,7 @@ export default function CvBuilderIndexPage() {
           <Button
             onClick={handleCreate}
             disabled={creating}
-            className="gap-2 bg-[#111827] hover:bg-[#1f2937] text-white"
+            className="gap-2 bg-[var(--nav-active-bg)] hover:opacity-90 text-[var(--nav-active-text)]"
           >
             {creating ? (
               <Loader2 className="h-4 w-4 animate-spin" />

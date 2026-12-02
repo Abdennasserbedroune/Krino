@@ -11,6 +11,7 @@
    ============================================================ */
 
 :root {
+  color-scheme: light;
   /* ── Core surface tokens ── */
   --background:        #F7F3EF;
   --foreground:        #111827;
@@ -119,7 +120,7 @@
   --toggle-hover-bg:    rgba(17, 24, 39, 0.13);
 
   /* ── Typography ── */
-  --font-sans:  'Inter', sans-serif;
+  --font-sans:  'Plus Jakarta Sans', 'Inter', sans-serif;
   --font-mono:  'JetBrains Mono', monospace;
 
   /* ── Transition ── */
@@ -144,68 +145,71 @@
 
 /* ── Dark mode ── */
 .dark {
+  color-scheme: dark;
   --background:        #050505;
-  --foreground:        #e5e5e5;
+  --foreground:        #f1f5f9;
   --surface:           #0d0e12;
   --surface-glass:     rgba(13, 14, 18, 0.85);
-  --surface-elevated:  #0d0e12;
+  --surface-elevated:  #14161c;
   --surface-tinted:    #16181d;
-  --text-primary:      #e5e5e5;
-  --text-body:         #888888;
-  --text-faint:        #555555;
-  --border:            rgba(255, 255, 255, 0.08);
-  --border-strong:     rgba(255, 255, 255, 0.14);
-  --shadow-card:       0 0 0 1px rgba(255,255,255,0.05), 0 4px 16px rgba(0,0,0,0.4);
-  --shadow-soft:       0 2px 12px rgba(0, 0, 0, 0.40);
+  --text-primary:      #f1f5f9;
+  --text-body:         #9ca3af;
+  --text-faint:        #71717a;
+  --border:            rgba(255, 255, 255, 0.09);
+  --border-strong:     rgba(255, 255, 255, 0.16);
+  --shadow-card:       0 0 0 1px rgba(255,255,255,0.06), 0 4px 20px rgba(0,0,0,0.5);
+  --shadow-soft:       0 2px 12px rgba(0, 0, 0, 0.45);
   --accent:            #60a5fa;
-  --accent-soft:       rgba(96, 165, 250, 0.12);
-  --accent-border:     rgba(96, 165, 250, 0.25);
-  --seeker-soft:       rgba(59, 130, 246, 0.12);
-  --seeker-soft-border: rgba(59, 130, 246, 0.25);
-  --recruiter-soft:    rgba(249, 115, 22, 0.12);
-  --recruiter-soft-border: rgba(249, 115, 22, 0.25);
+  --accent-soft:       rgba(96, 165, 250, 0.14);
+  --accent-border:     rgba(96, 165, 250, 0.28);
+  --seeker-soft:       rgba(59, 130, 246, 0.14);
+  --seeker-soft-border: rgba(59, 130, 246, 0.28);
+  --recruiter-soft:    rgba(249, 115, 22, 0.14);
+  --recruiter-soft-border: rgba(249, 115, 22, 0.28);
 
   /* ── Sidebar / Topbar dark ── */
-  --sidebar-bg:        rgba(13, 14, 18, 0.97);
-  --sidebar-border:    rgba(255, 255, 255, 0.07);
-  --sidebar-section:   rgba(255, 255, 255, 0.08);
-  --topbar-bg:         rgba(5, 5, 5, 0.92);
-  --topbar-border:     rgba(255, 255, 255, 0.07);
-  --nav-active-bg:     rgba(96, 165, 250, 0.15);
-  --nav-active-text:   #e5e5e5;
-  --nav-idle-text:     #555555;
-  --nav-hover-bg:      rgba(255, 255, 255, 0.05);
-  --nav-hover-text:    #e5e5e5;
+  --sidebar-bg:        rgba(13, 14, 18, 0.96);
+  --sidebar-border:    rgba(255, 255, 255, 0.08);
+  --sidebar-section:   rgba(255, 255, 255, 0.10);
+  --topbar-bg:         rgba(5, 5, 5, 0.90);
+  --topbar-border:     rgba(255, 255, 255, 0.08);
+  --nav-active-bg:     #f1f5f9;
+  --nav-active-text:   #050505;
+  --nav-idle-text:     #9ca3af;
+  --nav-hover-bg:      rgba(255, 255, 255, 0.06);
+  --nav-hover-text:    #f1f5f9;
   --layout-bg:         #050505;
 
   /* ── Card gradient shell dark ── */
-  --card-shell-gradient: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0.3) 100%);
+  --card-shell-gradient: linear-gradient(135deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.02) 100%);
   --card-inner-bg:       #0d0e12;
 
   /* ── Input tokens dark ── */
   --input-bg:           #16181d;
-  --input-border:       rgba(255, 255, 255, 0.10);
-  --input-text:         #e5e5e5;
-  --input-placeholder:  #555555;
-  --input-focus-border: rgba(96, 165, 250, 0.50);
-  --input-focus-shadow: 0 0 0 3px rgba(96, 165, 250, 0.10);
+  --input-border:       rgba(255, 255, 255, 0.12);
+  --input-text:         #f1f5f9;
+  --input-placeholder:  #71717a;
+  --input-focus-border: rgba(96, 165, 250, 0.55);
+  --input-focus-shadow: 0 0 0 3px rgba(96, 165, 250, 0.14);
 
   /* ── Theme toggle dark ── */
   --toggle-bg:          rgba(255, 255, 255, 0.08);
   --toggle-border:      rgba(255, 255, 255, 0.14);
-  --toggle-icon:        #e5e5e5;
-  --toggle-hover-bg:    rgba(255, 255, 255, 0.13);
+  --toggle-icon:        #f1f5f9;
+  --toggle-hover-bg:    rgba(255, 255, 255, 0.14);
 
   --card:              var(--surface);
   --card-foreground:   var(--text-primary);
   --primary:           var(--foreground);
   --primary-foreground: #050505;
+  --secondary:         #1f2430;
+  --secondary-foreground: #f1f5f9;
   --muted:             #16181d;
-  --muted-foreground:  #888888;
-  --input:             rgba(255, 255, 255, 0.06);
-  --ring:              rgba(96, 165, 250, 0.40);
-  --progress-track:    rgba(255, 255, 255, 0.08);
-  --shadow-ring:       0 0 0 3px rgba(96, 165, 250, 0.15);
+  --muted-foreground:  #9ca3af;
+  --input:             rgba(255, 255, 255, 0.08);
+  --ring:              rgba(96, 165, 250, 0.45);
+  --progress-track:    rgba(255, 255, 255, 0.10);
+  --shadow-ring:       0 0 0 3px rgba(96, 165, 250, 0.18);
 }
 
 /* ── Base reset ── */
@@ -224,15 +228,14 @@ body {
   background-color: var(--background);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  /* MOBILE FIX: 16px base on mobile, scale to 18px on md+ */
-  font-size: 16px;
-  font-weight: 300;
-  line-height: 1.7;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.65;
   min-height: 100dvh;
 }
 
 @media (min-width: 768px) {
-  body { font-size: 18px; line-height: 28px; }
+  body { font-size: 16px; line-height: 1.65; }
 }
 
 img, svg { display: block; max-width: 100%; }

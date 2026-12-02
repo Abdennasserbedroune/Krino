@@ -2,26 +2,21 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
-
-const IconLogo = () => (
-  <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-    <rect width="28" height="28" rx="7" fill="#111827"/>
-    <path d="M7 14h14M14 7l7 7-7 7" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-  </svg>
-);
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
     <div style={{
       position: 'relative', zIndex: 1, width: '100%', maxWidth: 440,
       padding: 1, borderRadius: 32,
-      background: 'linear-gradient(135deg, rgba(255,255,255,0.92) 0%, rgba(17,24,39,0.07) 100%)',
+      background: 'var(--card-shell-gradient)',
     }}>
       <div style={{
-        borderRadius: 31, background: '#FFFFFF', padding: '40px 36px 36px',
-        boxShadow: '0 0 0 1px rgba(0,0,0,0.06), 0 6px 6px -3px rgba(0,0,0,0.06), 0 24px 24px -12px rgba(0,0,0,0.06)',
+        borderRadius: 31, background: 'var(--card-inner-bg)', padding: '40px 36px 36px',
+        boxShadow: 'var(--shadow-card)',
       }}>
         {children}
       </div>
@@ -120,25 +115,25 @@ function ResetPasswordForm() {
 
   const inputStyle: React.CSSProperties = {
     height: 44, width: '100%', padding: '0 14px', borderRadius: 12,
-    border: '1.5px solid rgba(17,24,39,0.14)', background: 'rgba(17,24,39,0.02)',
-    fontSize: 14, fontFamily: "'Inter', sans-serif", color: '#111827', outline: 'none',
+    border: '1.5px solid var(--input-border)', background: 'var(--input-bg)',
+    fontSize: 14, fontFamily: 'inherit', color: 'var(--input-text)', outline: 'none',
     boxSizing: 'border-box', transition: 'border-color 150ms ease',
   };
 
   return (
     <div style={{
-      minHeight: '100dvh', background: '#F7F3EF', fontFamily: "'Inter', sans-serif",
+      minHeight: '100dvh', background: 'var(--background)', color: 'var(--text-primary)', fontFamily: 'var(--font-sans)',
       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
       padding: 24, position: 'relative', overflowX: 'hidden',
     }}>
-      <div aria-hidden style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0, background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,237,213,0.55) 0%, transparent 70%)' }} />
-      <div aria-hidden style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0, backgroundImage: 'linear-gradient(to right, rgba(17,24,39,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,24,39,0.04) 1px, transparent 1px)', backgroundSize: '48px 48px' }} />
+      <div aria-hidden className="bg-grid" style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 0 }} />
+      <div style={{ position: 'fixed', top: 16, right: 20, zIndex: 20 }}><ThemeToggle variant="icon" /></div>
 
       {/* Logo */}
       <div style={{ position: 'relative', zIndex: 1, marginBottom: 40 }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none' }}>
-          <IconLogo />
-          <span style={{ fontSize: 16, fontWeight: 600, color: '#111827', letterSpacing: '-0.01em' }}>Pathwise</span>
+          <Image src="/logo.png" alt="Krino" width={40} height={40} priority style={{ objectFit: 'contain' }} />
+          <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>Krino</span>
         </Link>
       </div>
 
@@ -147,19 +142,19 @@ function ResetPasswordForm() {
           <div style={{ textAlign: 'center' }}>
             <div style={{
               width: 52, height: 52, borderRadius: '50%',
-              background: 'rgba(34,197,94,0.10)', border: '1px solid rgba(34,197,94,0.25)',
+              background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.28)',
               display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px',
             }}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
             </div>
-            <h2 style={{ margin: '0 0 10px', fontSize: 22, fontWeight: 600, color: '#111827' }}>Password updated!</h2>
-            <p style={{ margin: '0 0 28px', fontSize: 14, color: '#6B7280', lineHeight: 1.7 }}>Your password has been changed. You can now sign in with your new password.</p>
+            <h2 style={{ margin: '0 0 10px', fontSize: 22, fontWeight: 600, color: 'var(--text-primary)' }}>Password updated!</h2>
+            <p style={{ margin: '0 0 28px', fontSize: 14, color: 'var(--text-body)', lineHeight: 1.7 }}>Your password has been changed. You can now sign in with your new password.</p>
             <Link
               href="/auth/login"
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 6,
                 padding: '11px 24px', borderRadius: 9999,
-                background: '#111827', color: '#fff',
+                background: 'var(--nav-active-bg)', color: 'var(--nav-active-text)',
                 fontSize: 14, fontWeight: 500, textDecoration: 'none',
               }}
             >Sign in now</Link>
@@ -168,33 +163,33 @@ function ResetPasswordForm() {
           <div style={{ textAlign: 'center' }}>
             <div style={{
               width: 52, height: 52, borderRadius: '50%',
-              background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.22)',
+              background: 'rgba(239,68,68,0.10)', border: '1px solid rgba(239,68,68,0.25)',
               display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px',
             }}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </div>
-            <h2 style={{ margin: '0 0 10px', fontSize: 22, fontWeight: 600, color: '#111827' }}>Link expired</h2>
-            <p style={{ margin: '0 0 28px', fontSize: 14, color: '#6B7280', lineHeight: 1.7 }}>This password reset link has expired or already been used. Request a new one.</p>
+            <h2 style={{ margin: '0 0 10px', fontSize: 22, fontWeight: 600, color: 'var(--text-primary)' }}>Link expired</h2>
+            <p style={{ margin: '0 0 28px', fontSize: 14, color: 'var(--text-body)', lineHeight: 1.7 }}>This password reset link has expired or already been used. Request a new one.</p>
             <Link
               href="/auth/forgot-password"
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 6,
                 padding: '11px 24px', borderRadius: 9999,
-                background: '#111827', color: '#fff',
+                background: 'var(--nav-active-bg)', color: 'var(--nav-active-text)',
                 fontSize: 14, fontWeight: 500, textDecoration: 'none',
               }}
             >Request new link</Link>
           </div>
         ) : (
           <>
-            <h1 style={{ margin: '0 0 8px', fontSize: 24, fontWeight: 600, color: '#111827', letterSpacing: '-0.02em' }}>Set a new password</h1>
-            <p style={{ margin: '0 0 28px', fontSize: 14, color: '#6B7280', lineHeight: 1.6 }}>Choose a strong password for your Pathwise account.</p>
+            <h1 style={{ margin: '0 0 8px', fontSize: 24, fontWeight: 600, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>Set a new password</h1>
+            <p style={{ margin: '0 0 28px', fontSize: 14, color: 'var(--text-body)', lineHeight: 1.6 }}>Choose a strong password for your Krino account.</p>
 
             {sessionState === 'checking' && (
               <div style={{
                 padding: '12px 14px', borderRadius: 10, marginBottom: 20,
-                background: 'rgba(59,130,246,0.05)', border: '1px solid rgba(59,130,246,0.18)',
-                fontSize: 13, color: '#1d4ed8', display: 'flex', alignItems: 'center', gap: 8,
+                background: 'var(--seeker-soft)', border: '1px solid var(--seeker-soft-border)',
+                fontSize: 13, color: '#3b82f6', display: 'flex', alignItems: 'center', gap: 8,
               }}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
                 Verifying your reset link…
@@ -203,40 +198,40 @@ function ResetPasswordForm() {
 
             <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <label htmlFor="rp-pass" style={{ fontSize: 13, fontWeight: 500, color: '#374151' }}>New password</label>
+                <label htmlFor="rp-pass" style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>New password</label>
                 <input
                   id="rp-pass" type="password" required placeholder="e.g. MyPass1@"
                   value={password} onChange={e => setPassword(e.target.value)}
                   autoComplete="new-password"
                   style={inputStyle}
-                  onFocus={e => { e.currentTarget.style.borderColor = '#111827'; }}
-                  onBlur={e => { e.currentTarget.style.borderColor = 'rgba(17,24,39,0.14)'; }}
+                  onFocus={e => { e.currentTarget.style.borderColor = 'var(--input-focus-border)'; }}
+                  onBlur={e => { e.currentTarget.style.borderColor = 'var(--input-border)'; }}
                 />
                 <PasswordHints password={password} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <label htmlFor="rp-confirm" style={{ fontSize: 13, fontWeight: 500, color: '#374151' }}>Confirm password</label>
+                <label htmlFor="rp-confirm" style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>Confirm password</label>
                 <input
                   id="rp-confirm" type="password" required placeholder="Repeat your password"
                   value={confirm} onChange={e => setConfirm(e.target.value)}
                   autoComplete="new-password"
                   style={inputStyle}
-                  onFocus={e => { e.currentTarget.style.borderColor = '#111827'; }}
-                  onBlur={e => { e.currentTarget.style.borderColor = 'rgba(17,24,39,0.14)'; }}
+                  onFocus={e => { e.currentTarget.style.borderColor = 'var(--input-focus-border)'; }}
+                  onBlur={e => { e.currentTarget.style.borderColor = 'var(--input-border)'; }}
                 />
                 {confirm && password !== confirm && (
-                  <span style={{ fontSize: 12, color: '#dc2626', marginTop: 4 }}>Passwords do not match</span>
+                  <span style={{ fontSize: 12, color: '#ef4444', marginTop: 4 }}>Passwords do not match</span>
                 )}
               </div>
               {error && (
                 <div role="alert" style={{
                   padding: '10px 14px', borderRadius: 10,
-                  background: 'rgba(239,68,68,0.06)', border: '1px solid rgba(239,68,68,0.20)',
-                  fontSize: 13, color: '#dc2626',
+                  background: 'rgba(239,68,68,0.10)', border: '1px solid rgba(239,68,68,0.25)',
+                  fontSize: 13, color: '#ef4444',
                 }}>
                   {error}
                   {error.includes('expired') && (
-                    <Link href="/auth/forgot-password" style={{ display: 'block', marginTop: 6, color: '#dc2626', fontWeight: 600 }}>
+                    <Link href="/auth/forgot-password" style={{ display: 'block', marginTop: 6, color: '#ef4444', fontWeight: 600 }}>
                       → Request a new reset link
                     </Link>
                   )}
@@ -247,11 +242,11 @@ function ResetPasswordForm() {
                 disabled={loading || sessionState === 'checking'}
                 style={{
                   height: 48, width: '100%', borderRadius: 9999,
-                  background: loading || sessionState === 'checking' ? 'rgba(17,24,39,0.45)' : '#111827',
-                  color: '#fff', fontSize: 15, fontWeight: 500, border: 'none',
+                  background: 'var(--nav-active-bg)',
+                  color: 'var(--nav-active-text)', fontSize: 15, fontWeight: 500, border: 'none',
                   cursor: loading || sessionState === 'checking' ? 'not-allowed' : 'pointer',
                   transition: 'opacity 150ms, transform 150ms',
-                  fontFamily: "'Inter', sans-serif",
+                  fontFamily: 'inherit',
                   opacity: loading || sessionState === 'checking' ? 0.55 : 1,
                 }}
                 onMouseEnter={e => { if (!loading && sessionState !== 'checking') e.currentTarget.style.transform = 'translateY(-1px)'; }}
@@ -270,7 +265,7 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={
-      <div style={{ minHeight: '100dvh', background: '#F7F3EF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", fontSize: 14, color: '#9CA3AF' }}>Loading…</div>
+      <div style={{ minHeight: '100dvh', background: 'var(--background)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sans)', fontSize: 14, color: 'var(--text-faint)' }}>Loading…</div>
     }>
       <ResetPasswordForm />
     </Suspense>

@@ -42,13 +42,13 @@ const HERO_MUT  = "rgba(248,250,252,0.55)";
 
 const ACCENT    = "#6366f1";
 const ACCENT_DK = "#4f46e5";
-const TXT       = "#0f172a";
-const TXT2      = "#374151";
-const MUTED     = "#6B7280";
-const BORDER    = "rgba(17,24,39,0.09)";
-const BORDM     = "rgba(17,24,39,0.15)";
-const SURF      = "rgba(255,255,255,0.95)";
-const SHADOW    = "0 0 0 1px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.06)";
+const TXT       = "var(--text-primary)";
+const TXT2      = "var(--text-body)";
+const MUTED     = "var(--text-faint)";
+const BORDER    = "var(--border)";
+const BORDM     = "var(--border-strong)";
+const SURF      = "var(--surface-elevated)";
+const SHADOW    = "var(--shadow-card)";
 const SPILL     = "0 8px 24px rgba(99,102,241,0.28), 0 0 0 1px rgba(99,102,241,0.18)";
 
 const C_GREEN   = "#059669";
@@ -174,7 +174,7 @@ function Chip({ active, onClick, children }: { active?: boolean; onClick: () => 
       border: active ? `1.5px solid ${ACCENT}` : `1px solid ${BORDM}`,
       cursor: "pointer", fontSize: 13, fontWeight: active ? 700 : 500,
       fontFamily: "Inter, sans-serif", transition: "all 140ms ease",
-      background: active ? ACCENT : "rgba(255,255,255,0.85)",
+      background: active ? ACCENT : "var(--surface-tinted)",
       color: active ? "#fff" : TXT2, boxShadow: active ? SPILL : "none",
     }}>{children}</button>
   );
@@ -192,9 +192,9 @@ function Label({ req, children }: { req?: boolean; children: React.ReactNode }) 
 }
 const iBase: React.CSSProperties = {
   width: "100%", boxSizing: "border-box",
-  background: "rgba(255,255,255,0.92)", border: `1.5px solid ${BORDM}`,
+  background: "var(--input-bg)", border: `1.5px solid ${BORDM}`,
   borderRadius: 10, padding: "10px 13px", fontSize: 14,
-  fontFamily: "Inter, sans-serif", color: TXT, outline: "none",
+  fontFamily: "inherit", color: TXT, outline: "none",
 };
 
 // ─ Exp Dropdown ───────────────────────────────────────────────────────────────────────────────────
@@ -225,8 +225,8 @@ function ExpDrop({ value, onChange, placeholder }: {
       {open && (
         <div style={{
           position: "absolute", top: "calc(100% + 5px)", left: 0, right: 0, zIndex: 60,
-          borderRadius: 12, background: "#fff", border: `1px solid ${BORDM}`,
-          boxShadow: "0 12px 32px rgba(0,0,0,0.14)", overflow: "hidden",
+          borderRadius: 12, background: "var(--surface-elevated)", border: `1px solid ${BORDM}`,
+          boxShadow: "0 12px 32px rgba(0,0,0,0.24)", overflow: "hidden",
         }}>
           {EXPERIENCE_LEVELS.map((l, i) => (
             <button key={l.value} type="button"
@@ -569,7 +569,7 @@ export default function DesiredJobPage({ onSwitchToChat }: Props) {
           <button onClick={reset} style={{
             display: "inline-flex", alignItems: "center", gap: 7,
             padding: "9px 18px", borderRadius: 9999, border: `1.5px solid ${BORDM}`,
-            background: "rgba(255,255,255,0.9)", color: TXT2, fontSize: 13.5,
+            background: "var(--surface-tinted)", color: TXT2, fontSize: 13.5,
             fontWeight: 600, cursor: "pointer", fontFamily: "Inter, sans-serif", boxShadow: SHADOW,
             flexShrink: 0,
           }}>
@@ -675,14 +675,14 @@ export default function DesiredJobPage({ onSwitchToChat }: Props) {
                         display: "flex", alignItems: "center", gap: 10, borderRadius: 11,
                         cursor: "pointer", padding: "10px 13px",
                         border: selectedCv === cv.id ? `2px solid ${ACCENT}` : `1px solid ${BORDM}`,
-                        background: selectedCv === cv.id ? "rgba(99,102,241,0.05)" : "rgba(255,255,255,0.8)",
-                        boxShadow: selectedCv === cv.id ? `0 0 0 3px rgba(99,102,241,0.10)` : "none",
+                        background: selectedCv === cv.id ? "rgba(99,102,241,0.10)" : "var(--surface-tinted)",
+                        boxShadow: selectedCv === cv.id ? `0 0 0 3px rgba(99,102,241,0.12)` : "none",
                         transition: "all 140ms ease",
                       }}>
                         <div style={{
                           width: 34, height: 34, borderRadius: 9, flexShrink: 0,
                           display: "flex", alignItems: "center", justifyContent: "center",
-                          background: selectedCv === cv.id ? ACCENT : "rgba(17,24,39,0.07)",
+                          background: selectedCv === cv.id ? ACCENT : "var(--progress-track)",
                         }}>
                           <FileText style={{ width: 15, height: 15, color: selectedCv === cv.id ? "#fff" : MUTED }} />
                         </div>
@@ -731,7 +731,7 @@ export default function DesiredJobPage({ onSwitchToChat }: Props) {
                 fontSize: 15, fontWeight: 800, letterSpacing: "0.2px",
                 fontFamily: "Inter, sans-serif",
                 color: canAnalyse ? "#fff" : MUTED,
-                background: canAnalyse ? `linear-gradient(135deg, ${ACCENT} 0%, ${ACCENT_DK} 100%)` : "rgba(17,24,39,0.07)",
+                background: canAnalyse ? `linear-gradient(135deg, ${ACCENT} 0%, ${ACCENT_DK} 100%)` : "var(--progress-track)",
                 boxShadow: canAnalyse ? SPILL : "none",
                 opacity: canAnalyse ? 1 : 0.55, transition: "all 180ms ease",
               }}>
@@ -741,7 +741,7 @@ export default function DesiredJobPage({ onSwitchToChat }: Props) {
               </button>
               {gateMsg && !analysing && <p style={{ margin: "8px 0 0", fontSize: 12.5, color: TXT2, textAlign: "center" }}>← {gateMsg}</p>}
               {!gateMsg && !analysing && <p style={{ margin: "8px 0 0", fontSize: 13, color: C_GREEN, textAlign: "center", fontWeight: 700 }}>⚡ {locale === "fr" ? "Résultat en moins de 30s" : "Result in under 30s"}</p>}
-              <p style={{ margin: "6px 0 0", fontSize: 11.5, color: "rgba(107,114,128,0.4)", textAlign: "center" }}>🔒 {locale === "fr" ? "Vos données restent privées" : "Your data stays private"}</p>
+              <p style={{ margin: "6px 0 0", fontSize: 11.5, color: MUTED, textAlign: "center" }}>🔒 {locale === "fr" ? "Vos données restent privées" : "Your data stays private"}</p>
             </Card>
           </div>
         </div>
@@ -992,7 +992,7 @@ export default function DesiredJobPage({ onSwitchToChat }: Props) {
                       <div key={i} style={{
                         display: "flex", gap: 14, padding: "18px 20px",
                         borderRadius: 16, border: `1.5px solid ${BORDER}`,
-                        background: "rgba(255,255,255,0.8)", boxShadow: SHADOW,
+                        background: "var(--surface-tinted)", boxShadow: SHADOW,
                       }}>
                         <span style={{
                           fontSize: 12, fontWeight: 900, color: C_AMBER,
